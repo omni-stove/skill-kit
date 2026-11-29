@@ -8,7 +8,10 @@
 # pieces other than floor, nearest its pieces, with a line to them when it lies off them, and
 # draws each objective with its defending team; each id's beat name is listed under the legend. Every note is the tooltip of its
 # beat, piece, objective or spawn, and the backdrop lines sit under the legend. Prints the SVG
-# path as a data line.
+# path as a data line, and for a campaign layout a target line of its target minutes and fights
+# and a route line of the length in meters through the centres of its sections' pieces, in the
+# order of its beats, else of its pieces, and the seconds that takes at the run speed metric,
+# each - where the layout lacks it.
 set -eu
 [ $# -eq 1 ] || { echo "usage: map-view.sh <slug>" >&2; exit 2; }
 command -v jq >/dev/null || { echo "view: jq not found — install jq, then rerun." >&2; exit 1; }
@@ -157,3 +160,16 @@ def turned: ((.yaw // 0) * 3.141592653589793 / 180) as $t | {s: ($t | sin), c: (
 ' "$in" > "$out"
 
 printf 'svg\t%s\n' "$out"
+jq -r 'select(.mode == "campaign")
+| ([.pieces[] | .id // "" | tostring | split("-")[0]] | reduce .[] as $s ([]; if index([$s]) then . else . + [$s] end)) as $secs
+| ([(.beats // [])[] | .id // "" | tostring | select(. as $b | $secs | index([$b]))]) as $bids
+| (if $bids | length > 0 then $bids else $secs end) as $order
+| . as $l
+| [$order[] | . as $s | [$l.pieces[] | select((.id // "" | tostring | split("-")[0]) == $s)]
+   | {x: ([.[] | .pos[0] - .size[0] / 2, .pos[0] + .size[0] / 2] | (min + max) / 2),
+      z: ([.[] | .pos[2] - .size[2] / 2, .pos[2] + .size[2] / 2] | (min + max) / 2)}] as $c
+| ([range(1; $c | length) | (($c[.].x - $c[. - 1].x) | . * .) + (($c[.].z - $c[. - 1].z) | . * .) | sqrt] | add // 0) as $len
+| ([(.metrics // {}) | to_entries[] | select((.value | type) == "number" and .value > 0 and (.key | test("run"; "i")) and (.key | test("speed"; "i"))) | .value] | first) as $run
+| "target\t\(.target.minutes // "-")\t\(.target.fights // "-")",
+  "route\t\($len | round)\t\(if $run then $len / $run | round else "-" end)"
+' "$in"

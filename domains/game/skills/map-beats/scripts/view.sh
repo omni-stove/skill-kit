@@ -17,4 +17,4 @@ jq -r '
      (if (.notes // []) | length > 0 then empty else "warn\t\($i)\tno notes" end))
 ' "$layout"
 printf '%s\n' "$out"
-prompt view layout="$layout" svg="${out#svg	}" self="$(dirname -- "$0")" slug="$1"
+prompt view layout="$layout" svg="$(printf '%s\n' "$out" | sed -n 's/^svg	//p')" self="$(dirname -- "$0")" slug="$1"

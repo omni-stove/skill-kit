@@ -7,4 +7,4 @@ set -eu
 [ $# -eq 1 ] || { echo "usage: view.sh <slug>" >&2; exit 2; }
 out=$(sh "$(dirname -- "$0")/../../../refs/map-view.sh" "$1")
 printf '%s\n' "$out"
-prompt view svg="${out#svg	}" self="$(dirname -- "$0")" slug="$1"
+prompt view svg="$(printf '%s\n' "$out" | sed -n 's/^svg	//p')" self="$(dirname -- "$0")" slug="$1"

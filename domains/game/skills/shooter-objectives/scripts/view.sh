@@ -21,4 +21,4 @@ jq -r '
   ([$os[] | .id // empty | tostring] | group_by(.)[] | select(length > 1) | "warn\t\(.[0])\tid used \(length) times")
 ' "$layout"
 printf '%s\n' "$out"
-prompt view layout="$layout" svg="${out#svg	}" source_root="$(source_root)" log="$(runtime_log)" self="$(dirname -- "$0")" slug="$1"
+prompt view layout="$layout" svg="$(printf '%s\n' "$out" | sed -n 's/^svg	//p')" source_root="$(source_root)" log="$(runtime_log)" self="$(dirname -- "$0")" slug="$1"

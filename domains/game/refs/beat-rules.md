@@ -1,6 +1,6 @@
 # Beat rules
 
-Give each section one beat, and list the beats in route order for a campaign.
+Give each section one beat, and list the beats in route order for a campaign. Give no beat to a section the loaded rules leave out of the map; move its scene out as they say, and tell the user to cut the section from the layout.
 
 Settle with the user, for each beat, what the pieces cannot hold:
 

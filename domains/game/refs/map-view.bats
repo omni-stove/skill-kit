@@ -119,3 +119,26 @@ layout() { printf '%s\n' "$1" > docs/design/maps/arena.json; }
   grep -o '<text x="[^"]*" y="[^"]*" class="bt">' docs/design/maps/arena.svg | awk -F'"' -v c="$cx" '
     { split(c, p, " "); dx = $2 - p[1]; dy = $4 - p[2]; if (dx < 0) dx = -dx; exit !(dx > 30 || dy > 10 || dy < -18) }'
 }
+
+@test "prints the target and the route through the sections in beat order for a campaign layout" {
+  layout '{"mode":"campaign","target":{"minutes":8,"fights":3},"metrics":{"run_speed":5},
+    "beats":[{"id":"s1","name":"a"},{"id":"s3","name":"c"},{"id":"s2","name":"b"}],
+    "pieces":[{"id":"s1-floor","kind":"floor","pos":[0,0,0],"size":[4,0.2,4]},
+              {"id":"s2-floor","kind":"floor","pos":[0,0,30],"size":[4,0.2,4]},
+              {"id":"s3-floor","kind":"floor","pos":[30,0,0],"size":[4,0.2,4]}]}'
+  run sh "$VIEW" arena
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"target	8	3"* ]]
+  [[ "$output" == *"route	72	14"* ]]
+}
+
+@test "marks a missing target and run speed, and prints no route for a competitive layout" {
+  layout '{"mode":"campaign","pieces":[{"id":"s1-floor","kind":"floor","pos":[0,0,0],"size":[4,0.2,4]},
+              {"id":"s2-floor","kind":"floor","pos":[0,0,20],"size":[4,0.2,4]}]}'
+  run sh "$VIEW" arena
+  [[ "$output" == *"target	-	-"* ]]
+  [[ "$output" == *"route	20	-"* ]]
+  layout '{"mode":"competitive","pieces":[{"id":"s1-floor","kind":"floor","pos":[0,0,0],"size":[4,0.2,4]}]}'
+  run sh "$VIEW" arena
+  [[ "$output" != *"route	"* ]]
+}

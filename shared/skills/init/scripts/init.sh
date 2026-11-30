@@ -10,7 +10,7 @@ set -eu
 . "$(dirname -- "$0")/../../../refs/prompt.sh"
 git rev-parse --is-inside-work-tree >/dev/null 2>&1 || { git init -q && echo "created	.git"; }
 domain=$(cat .agents/refs/domain 2>/dev/null || true)
-[ -f .agents/refs/mise-rules.md ] && [ -n "$domain" ] || { echo "init: the kit isn't synced into this repo. Tell the user to run \`skill-kit {game|story|code} sync\`, then stop." >&2; exit 1; }
+[ -f .agents/refs/mise-rules.md ] && [ -n "$domain" ] || { echo "init: the kit isn't synced into this repo. Tell the user to run \`skill-kit {game|story|code|music} sync\`, then stop." >&2; exit 1; }
 
 write_makefile() {
 	cat >"$1" <<'MK'

@@ -1,9 +1,10 @@
 #!/bin/sh
 # skill-kit: deploy markdown/sh skills into any repo's .claude / .agents.
-# Three domains live in one kit and share a common core:
+# Four domains live in one kit and share a common core:
 #   - game  : engine-agnostic game-development skills (setup, run, fix, logs, …)
 #   - story : language-agnostic authoring skills (write, plot, dupcheck, judge, …)
 #   - code  : skills for a software repo (analyze-repository, …)
+#   - music : skills for producing music (mix-check, …)
 # `shared/` holds the pieces every domain uses verbatim (the LLM-instruction house
 # rules, the mise + make layer (init, task), the git and GitHub skills (cap, pr,
 # fix-pr, fix-prs, delegate, unblock, work-issues, automation), guide, the setting skills, load, and the prompt skills tachie, background and bgm). A sync always deploys
@@ -85,9 +86,9 @@ $name
 
 require_domain() {
 	case ${1:-} in
-	game | story | code) ;;
-	"") die "missing domain — usage: skill-kit {game|story|code} {sync|update}" ;;
-	*) die "unknown domain '$1' (want: game|story|code)" ;;
+	game | story | code | music) ;;
+	"") die "missing domain — usage: skill-kit {game|story|code|music} {sync|update}" ;;
+	*) die "unknown domain '$1' (want: game|story|code|music)" ;;
 	esac
 	[ -d "$KIT_HOME/domains/$1" ] || die "domain '$1' not found in kit at $KIT_HOME"
 }
@@ -135,7 +136,7 @@ cmd_update() {
 	if [ -n "$domain" ]; then
 		cmd_sync "$domain"
 	elif [ -d .claude ] || [ -d .agents ]; then
-		die "cannot infer domain here — run: skill-kit {game|story|code} update"
+		die "cannot infer domain here — run: skill-kit {game|story|code|music} update"
 	fi
 }
 
@@ -144,7 +145,7 @@ recorded_domain() { cat .agents/refs/domain 2>/dev/null || true; }
 
 usage() {
 	cat >&2 <<'EOF'
-usage: skill-kit <domain> {sync|update}   (domain: game | story | code)
+usage: skill-kit <domain> {sync|update}   (domain: game | story | code | music)
        skill-kit {sync|update}            (reuse the domain recorded at last sync)
 
   <domain> sync     symlink shared + <domain> skills/hooks/refs into ./.claude and ./.agents
@@ -159,7 +160,7 @@ EOF
 # (`skill-kit sync` / `skill-kit update`) it is read back from the marker this repo
 # wrote at its last sync, so a repo already set up never needs to re-state its domain.
 case "${1:-}" in
-game | story | code)
+game | story | code | music)
 	domain=$1
 	case "${2:-}" in
 	sync) cmd_sync "$domain" ;;
@@ -169,7 +170,7 @@ game | story | code)
 	;;
 sync)
 	domain=$(recorded_domain)
-	[ -n "$domain" ] || die "no domain recorded here — run: skill-kit {game|story|code} sync"
+	[ -n "$domain" ] || die "no domain recorded here — run: skill-kit {game|story|code|music} sync"
 	cmd_sync "$domain"
 	;;
 update) cmd_update "" ;;

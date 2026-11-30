@@ -6,7 +6,7 @@ description: Scaffold a new skill in this kit.
 This is the kit repo's own skill — new skills are authored here and reach consuming
 repos on their next `skill-kit <domain> sync`.
 
-Decide the domain the skill belongs to (game, story or code; ask if unclear), then run
+Decide the domain the skill belongs to (game, story, code or music; ask if unclear), then run
 `.claude/skills/create-skill/refs.sh <domain>`; the domain conventions are "the loaded rules".
 
 The skill lives at `domains/<domain>/skills/<name>/`; use `shared/skills/<name>/` only

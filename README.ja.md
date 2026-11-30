@@ -5,6 +5,7 @@
 - **[game](domains/game/README.ja.md)** — ゲーム開発。エンジンは問わない（Unity、Godot、Unreal、自作）。
 - **[story](domains/story/README.ja.md)** — 小説の執筆。言語は問わない。
 - **[code](domains/code/README.ja.md)** — ソフトウェアリポジトリでの作業。言語は問わない。
+- **[music](domains/music/README.ja.md)** — 音楽制作。書き出したミックスをリファレンスと比べて確認する。
 
 [English](README.md)
 
@@ -21,7 +22,7 @@
 2. 対象のgitリポジトリで、ドメインを選んでsyncする。
 
    ```sh
-   skill-kit code sync     # または game / story
+   skill-kit code sync     # または game / story / music
    ```
 
 3. `init` スキルを実行する。ゲームのリポジトリなら `setup` スキルも実行する。

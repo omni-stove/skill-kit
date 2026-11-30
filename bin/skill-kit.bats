@@ -6,12 +6,13 @@ setup() {
   CLI="$BATS_TEST_DIRNAME/skill-kit"
   REPO_ROOT="$(cd "$BATS_TEST_DIRNAME/.." && pwd)"
 
-  # Fixture mini-kit deployed via SKILL_KIT_HOME: shared + three domains.
+  # Fixture mini-kit deployed via SKILL_KIT_HOME: shared + four domains.
   kit="$BATS_TEST_TMPDIR/kit"
   mkdir -p "$kit/bin" "$kit/shared/skills/common" "$kit/shared/refs" "$kit/shared/hooks"
   mkdir -p "$kit/domains/game/skills/gfoo" "$kit/domains/game/refs"
   mkdir -p "$kit/domains/story/skills/sfoo" "$kit/domains/story/refs"
   mkdir -p "$kit/domains/code/skills/cfoo" "$kit/domains/code/refs"
+  mkdir -p "$kit/domains/music/skills/mfoo"
   # bin marker so self-detect logic in the real CLI stays satisfiable if ever exercised.
   cp "$CLI" "$kit/bin/skill-kit"
   echo common > "$kit/shared/skills/common/SKILL.md"
@@ -23,6 +24,7 @@ setup() {
   echo storyref > "$kit/domains/story/refs/st.md"
   echo cskill > "$kit/domains/code/skills/cfoo/SKILL.md"
   echo coderef > "$kit/domains/code/refs/c.md"
+  echo mskill > "$kit/domains/music/skills/mfoo/SKILL.md"
 
   target="$BATS_TEST_TMPDIR/target"
   mkdir -p "$target"
@@ -48,7 +50,7 @@ make_git_kit() {
 }
 
 @test "unknown domain fails" {
-  SKILL_KIT_HOME="$kit" run "$CLI" music sync
+  SKILL_KIT_HOME="$kit" run "$CLI" film sync
   [ "$status" -eq 1 ]
 }
 
@@ -79,6 +81,14 @@ make_git_kit() {
   [ ! -e .agents/skills/gfoo ] && [ ! -e .agents/skills/sfoo ]
   [ -L .agents/refs/c.md ] && [ ! -e .agents/refs/g.md ]
   [ "$(cat .agents/refs/domain)" = "code" ]
+}
+
+@test "music sync deploys shared + music, not the other domains" {
+  SKILL_KIT_HOME="$kit" run "$CLI" music sync
+  [ "$status" -eq 0 ]
+  [ -L .agents/skills/common ] && [ -L .agents/skills/mfoo ]
+  [ ! -e .agents/skills/cfoo ] && [ ! -e .agents/skills/gfoo ] && [ ! -e .agents/skills/sfoo ]
+  [ "$(cat .agents/refs/domain)" = "music" ]
 }
 
 @test "sync records the domain marker as a real, tracked file" {

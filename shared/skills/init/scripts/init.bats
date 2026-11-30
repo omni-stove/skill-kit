@@ -4,6 +4,8 @@
 
 setup() {
   INIT="$BATS_TEST_DIRNAME/init.sh"
+  # Where jq is a mise shim, it refuses to run in a repo whose fresh mise.toml is untrusted.
+  export MISE_TRUSTED_CONFIG_PATHS="$BATS_TEST_TMPDIR"
   repo="$BATS_TEST_TMPDIR/repo"
   mkdir -p "$repo/.agents/refs"
   git init -q "$repo"
@@ -16,7 +18,7 @@ setup() {
   rm .agents/refs/mise-rules.md
   run "$INIT"
   [ "$status" -eq 1 ]
-  [[ "$output" == *"skill-kit {game|story|code} sync"* ]]
+  [[ "$output" == *"skill-kit {game|story|code|music} sync"* ]]
   echo rules > .agents/refs/mise-rules.md
   rm .agents/refs/domain
   run "$INIT"

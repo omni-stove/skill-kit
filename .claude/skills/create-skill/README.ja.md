@@ -3,7 +3,7 @@
 ```mermaid
 flowchart TD
   domain{ドメインは明らか?}
-  domain -- "いいえ" --> ask[/"game・story・codeの<br/>どれかを聞く"/]
+  domain -- "いいえ" --> ask[/"game・story・code・musicの<br/>どれかを聞く"/]
   domain -- "はい" --> similar
   ask --> similar{似たskillがある?}
   similar -- "ある" --> refine[そのskillを改良する]

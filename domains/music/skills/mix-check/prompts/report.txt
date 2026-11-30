@@ -1,0 +1,8 @@
+Report to the user, check by check, what is off in the mix and what to change, in their language and in plain words: the track or bus, the kind of processing, the frequency, and roughly how many dB. Give a check that is fine one line.
+
+- Band balance: read the "mix - refs" column; a band within about 2 dB of the references matches. Without a reference, say the balance has nothing to be compared with and ask for one.
+- Loudness: compare with the references and with where the track goes; streaming services turn a track louder than about -14 LUFS down, and a true peak above -1 dBTP may clip once encoded.
+- Low-end mono: below 120 Hz, a side/mid ratio above about -20 dB or a correlation under about 0.9 means the low end spreads to the sides.
+- Stereo phase: a negative correlation or a mono loss beyond about -3 dB in a band means that band thins out or vanishes in mono; name the times where the windows went negative.
+- Kick-bass overlap: name the bands where both stems are loud and the overlap is high, and say which of the two to give that band to.
+- Export accidents: report every clip, a DC offset above about -60 dBFS, a first or last sample well above silence (a cut-off start or end), and leading or trailing silence longer than the user would want.

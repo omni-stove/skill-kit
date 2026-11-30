@@ -3,7 +3,7 @@
 ```mermaid
 flowchart TD
   domain{domain clear?}
-  domain -- "no" --> ask[/"asks: game, story<br/>or code?"/]
+  domain -- "no" --> ask[/"asks: game, story,<br/>code or music?"/]
   domain -- "yes" --> similar
   ask --> similar{similar skill exists?}
   similar -- "yes" --> refine[refine that skill]

@@ -1,4 +1,6 @@
 [tools]
+python = "3"
+uv = "0"
 bats = "1"
 node = "26"
 shellcheck = "0"

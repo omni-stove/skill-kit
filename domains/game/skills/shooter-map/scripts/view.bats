@@ -24,3 +24,11 @@ setup() {
   [[ "$output" == *"build.sh arena"* ]]
   [ -f docs/design/maps/arena.svg ]
 }
+
+@test "passes the SVG path alone to the review step when the route lines follow it" {
+  printf '%s\n' '{"mode":"campaign","pieces":[{"id":"s1-floor","kind":"floor","pos":[0,0,0],"size":[10,0.2,10]}]}' > docs/design/maps/stage.json
+  run sh "$VIEW" stage
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"route	0	-"* ]]
+  [[ "$output" == *"open docs/design/maps/stage.svg. "* ]]
+}

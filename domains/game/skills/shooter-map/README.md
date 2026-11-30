@@ -4,14 +4,15 @@
 flowchart TD
   mode{campaign or competitive?<br/>asks if the repo and<br/>layout file do not say}
   mode --> exists{layout file for<br/>this map exists?}
-  exists -- "no, campaign" --> askc[/asks: fights and play time,<br/>theme, engine version,<br/>own player controller?/]
+  exists -- "no, campaign" --> askc[/settles fights and play time<br/>even if the repo says them;<br/>asks: theme, engine version,<br/>own player controller?/]
   exists -- "no, competitive" --> askp[/asks: team sizes, size,<br/>theme, engine version,<br/>own player controller?/]
   askc --> layoutc[lay out one route<br/>of fights and connectors]
+  layoutc --> cut[/scenes the player only watches<br/>go out as cutscenes; asks where<br/>if the repo keeps none/]
   askp --> layoutp[lay out lanes and spawns,<br/>mirrored]
-  layoutc --> top
+  cut --> top
   layoutp --> top
-  exists -- "yes" --> edit[edit the layout<br/>as the user says]
-  edit --> top[/writes the layout file and an SVG<br/>of the top, front, side and 3D views,<br/>in the colours of docs/design/map-style.json/]
+  exists -- "yes" --> edit[edit the layout as the user says;<br/>a campaign file without fights<br/>and play time settles them first]
+  edit --> top[/writes the layout file and an SVG<br/>of the top, front, side and 3D views,<br/>in the colours of docs/design/map-style.json;<br/>a campaign route is lengthened until<br/>its run time and fights meet the target/]
   top -- "revise" --> edit
   top -- "OK" --> build[build the greybox]
   build --> how{editor under<br/>Computer Use?}

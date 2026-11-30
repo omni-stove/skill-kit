@@ -11,7 +11,7 @@ case $mcp in *computer*) gui=$mcp; mcp= ;; *) gui= ;; esac
 if [ -n "$mcp" ]; then
   prompt read-mcp mcp="$mcp"
 else
-  errors=$(grep -oE "$(source_root)/[^(]*$(compile_error_pattern)" "$(build_log)" 2>/dev/null | tail -200 | sort -u)
+  errors=$(grep -oE "$(source_root)/[^(]*\([0-9]+,[0-9]+\): $(compile_error_pattern)" "$(build_log)" 2>/dev/null | tail -200 | sort -u)
   if [ -z "$errors" ]; then
     prompt clean
     exit 0

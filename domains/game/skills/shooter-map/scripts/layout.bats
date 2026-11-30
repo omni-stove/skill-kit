@@ -27,7 +27,9 @@ SH
   [ "$status" -eq 0 ]
   [[ "$output" == *"mode	campaign"* ]]
   [[ "$output" == *"chain of combat spaces"* ]]
-  [[ "$output" == *"number of fights and play time"* ]]
+  [[ "$output" == *'has no `target`'* ]]
+  [[ "$output" == *"even where the repo answers it"* ]]
+  [[ "$output" == *"take the target's minutes"* ]]
   [[ "$output" != *"mirror the layout"* ]]
 }
 

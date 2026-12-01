@@ -149,6 +149,16 @@ make_git_kit() {
   [ -L .agents/skills/common ]   # shared survives
 }
 
+@test "re-sync keeps the repo's own symlink that the kit never listed" {
+  SKILL_KIT_HOME="$kit" "$CLI" game sync
+  mkdir -p .agents/skills/env
+  ln -s ../../.agents/skills/env .claude/skills/env
+  SKILL_KIT_HOME="$kit" run "$CLI" game sync
+  [ "$status" -eq 0 ]
+  [ -L .claude/skills/env ]
+  ! grep -Fxq "env" .claude/skills/.gitignore || false
+}
+
 @test "a stale whole-dir symlink from an older layout is replaced" {
   mkdir -p old-kit-skills .agents
   ln -s "$PWD/old-kit-skills" .agents/skills

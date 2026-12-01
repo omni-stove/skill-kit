@@ -41,7 +41,8 @@ KIT_HOME=$(resolve_kit_home)
 # Merge every source dir into one dest root by per-entry symlink. A pre-existing *real
 # file* (a local override) is left untouched and stays git-tracked; any symlink is
 # (re)pointed at the kit. Everything the kit owns is listed in the dest's .gitignore so
-# it is never committed. Kit links not re-claimed by the sync are pruned. When more
+# it is never committed. Kit links not re-claimed by the sync are pruned; a symlink
+# the previous sync did not list in .gitignore is the repo's own and kept. When more
 # than one src defines the same entry name, the first src wins (shared before domain).
 link_srcs() {
 	dst_root=$1
@@ -71,15 +72,22 @@ $name
 $name"
 		done
 	done
-	# Prune kit links this sync did not claim: entry removed/renamed upstream, or a
-	# leftover pointing into a previous kit location. Overrides are real files, so
-	# every symlink here is kit-owned and safe to drop.
+	# Prune only the links the previous sync listed in .gitignore: a repo can keep its
+	# own tracked symlink here (e.g. .claude/skills/x -> ../../.agents/skills/x), and
+	# it must survive even though the kit does not claim it.
+	owned="
+"
+	[ -f "$dst_root/.gitignore" ] && owned="$owned$(cat "$dst_root/.gitignore")
+"
 	for link in "$dst_root"/*; do
 		[ -L "$link" ] || continue
 		name=$(basename "$link")
 		case $claimed in *"
 $name
-"*) ;; *) rm "$link" ;; esac
+"*) continue ;; esac
+		case $owned in *"
+$name
+"*) rm "$link" ;; esac
 	done
 	printf '%s\n' "$ignored" >"$dst_root/.gitignore"
 }

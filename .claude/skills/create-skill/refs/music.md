@@ -11,6 +11,7 @@ Conventions the existing music skills establish — follow them when scaffolding
   sections in dB; the shell script then prints `prompts/<step>.txt` with what to report and the
   rough thresholds to judge by, through `. "$(dirname -- "$0")/../../../../../shared/refs/prompt.sh"`
   and `prompt <step> key=value...`.
-- **Name no DAW or plugin in a skill:** say what to change by track or bus, processing kind,
-  frequency and dB, so the advice holds in whatever the user produces with.
+- **Advise in DAW-neutral terms:** say what to change by track or bus, processing kind,
+  frequency and dB. Only a skill that drives the DAW itself names it, as `setup-mcp` does for
+  Ableton Live.
 - **Keep each skill self-contained** — never name another skill from the body.

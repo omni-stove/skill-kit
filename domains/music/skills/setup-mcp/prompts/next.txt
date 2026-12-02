@@ -1,0 +1,7 @@
+Tell the user, in their language, what was set up above, then the steps left to them, in order:
+
+1. Restart Ableton Live.
+2. In Live's Settings → Link, Tempo & MIDI, set a Control Surface to AbletonMCP, with Input and Output None.
+3. Restart this agent session so the ableton tools load, and approve the server when asked.
+
+If the mcp__ableton__ tools are already in this session, call get_session_info and report the tempo and track count it returns, or the error and its fix. Tell the user that removing the ableton entry from .mcp.json and setting the Control Surface back to None undoes this.

@@ -4,7 +4,7 @@
 #   - game  : engine-agnostic game-development skills (setup, run, fix, logs, …)
 #   - story : language-agnostic authoring skills (write, plot, dupcheck, judge, …)
 #   - code  : skills for a software repo (analyze-repository, …)
-#   - music : skills for producing music (mix-check, …)
+#   - music : skills for producing music (mix-check, setup-mcp, …)
 # `shared/` holds the pieces every domain uses verbatim (the LLM-instruction house
 # rules, the mise + make layer (init, task), the git and GitHub skills (cap, pr,
 # fix-pr, fix-prs, delegate, unblock, work-issues, automation), guide, the setting skills, load, and the prompt skills tachie, background and bgm). A sync always deploys

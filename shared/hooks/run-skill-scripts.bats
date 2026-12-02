@@ -1,9 +1,21 @@
 #!/usr/bin/env bats
-# run-skill-scripts.sh — PreToolUse hook on Read|Bash: reading a skill's script is denied
+# run-skill-scripts.sh — PreToolUse hook on Read|Bash: reading a kit skill's script is denied
 # with the step to run it; anything else passes through silently.
 
 setup() {
   HOOK="$BATS_TEST_DIRNAME/run-skill-scripts.sh"
+  REPO="$BATS_TEST_TMPDIR/repo"
+  kit="$BATS_TEST_TMPDIR/kit"
+  mkdir -p "$kit/write" "$kit/pr" "$REPO/.agents/skills" "$REPO/.agents/refs" "$REPO/.claude/skills"
+  : >"$kit/others.sh"
+  for dir in .agents .claude; do
+    ln -s "$kit/write" "$REPO/$dir/skills/write"
+    ln -s "$kit/pr" "$REPO/$dir/skills/pr"
+    printf '%s\n' .gitignore write pr >"$REPO/$dir/skills/.gitignore"
+  done
+  ln -s "$kit/others.sh" "$REPO/.agents/refs/others.sh"
+  printf '%s\n' .gitignore others.sh >"$REPO/.agents/refs/.gitignore"
+  cd "$REPO" || return
 }
 
 read_file() {
@@ -26,22 +38,51 @@ passed() {
 }
 
 @test "reading a skill's script, refs.sh or a shared ref script is denied" {
-  run read_file /repo/.agents/skills/write/scripts/source.sh
+  run read_file "$REPO"/.agents/skills/write/scripts/source.sh
   denied
-  run read_file /repo/.agents/skills/write/refs.sh
+  run read_file "$REPO"/.agents/skills/write/refs.sh
   denied
-  run read_file /repo/.agents/refs/others.sh
+  run read_file "$REPO"/.agents/refs/others.sh
   denied
-  run read_file /repo/.claude/skills/write/scripts/source.sh
+  run read_file "$REPO"/.claude/skills/write/scripts/source.sh
+  denied
+}
+
+@test "a script the repo defined itself passes" {
+  mkdir -p .agents/skills/own/scripts
+  ln -s ../../.agents/skills/own .claude/skills/own
+  : >.agents/refs/own.sh
+  # A real directory overriding a kit name, with the name still listed.
+  rm .agents/skills/pr
+  mkdir -p .agents/skills/pr/scripts
+  run read_file "$REPO"/.agents/skills/own/scripts/a.sh
+  passed
+  run read_file "$REPO"/.claude/skills/own/scripts/a.sh
+  passed
+  run read_file "$REPO"/.agents/skills/pr/scripts/open.sh
+  passed
+  run bash_cmd "cat .agents/refs/own.sh .agents/skills/own/scripts/a.sh"
+  passed
+  run bash_cmd "cat .agents/refs/own.sh .agents/refs/others.sh"
+  denied
+}
+
+@test "a relative path resolves from the input's cwd, then from a cd in the command" {
+  cd / || return
+  run bash -c "jq -n --arg d '$REPO' '{cwd: \$d, tool_name: \"Bash\", tool_input: {command: \"cat .agents/refs/others.sh\"}}' | bash '$HOOK'"
+  denied
+  run bash_cmd "cd $REPO && cat .agents/refs/others.sh"
+  denied
+  run bash_cmd "cd '$REPO/.agents' && cd .. && cat .agents/refs/others.sh"
   denied
 }
 
 @test "reading other files passes" {
-  run read_file /repo/.agents/skills/write/SKILL.md
+  run read_file "$REPO"/.agents/skills/write/SKILL.md
   passed
-  run read_file /repo/.agents/hooks/before-skill.sh
+  run read_file "$REPO"/.agents/hooks/before-skill.sh
   passed
-  run read_file /repo/domains/story/skills/write/scripts/source.sh
+  run read_file "$REPO"/domains/story/skills/write/scripts/source.sh
   passed
 }
 
@@ -50,7 +91,7 @@ passed() {
   denied
   run bash_cmd "sed -n '1,40p' '.agents/refs/others.sh' | head"
   denied
-  run bash_cmd "cd /repo && cat .agents/skills/write/scripts/others.sh; ls"
+  run bash_cmd "cd $REPO && cat .agents/skills/write/scripts/others.sh; ls"
   denied
   run bash_cmd "ls .agents/skills/pr; sed -n 40,80p .agents/skills/pr/scripts/open.sh"
   denied
@@ -65,7 +106,7 @@ passed() {
   passed
   run bash_cmd "cat"
   passed
-  run bash_cmd "cd /repo && .agents/skills/write/scripts/source.sh plot/01.md 2>&1 | tail -30"
+  run bash_cmd "cd $REPO && .agents/skills/write/scripts/source.sh plot/01.md 2>&1 | tail -30"
   passed
   run bash_cmd "cat > .agents/skills/x/scripts/label.sh <<'EOF'"
   passed

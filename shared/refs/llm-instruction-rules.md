@@ -4,6 +4,7 @@ Hold only what the LLM must judge.
 
 - Cut the obvious.
 - Write the action to take, not the reason, the example, or what kind of step it is.
+- Say what the input is, where it came from or where the output goes only where that changes what the LLM does.
 - Describe forces rather than binding judgment to a fixed label.
 - Write in the positive. Add a prohibition only when the wrong path is tempting and non-obvious.
 - Grant judgment explicitly.

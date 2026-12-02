@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# PreToolUse hook for Claude Code and Codex: deny reading a skill's script (a .sh under
-# .agents/skills/, .agents/refs/ or .claude/skills/), so the model runs it as the skill says
+# PreToolUse hook for Claude Code and Codex: deny reading a kit skill's script (a .sh under
+# an entry of .agents/skills/, .agents/refs/ or .claude/skills/ that skill-kit sync linked), so the model runs it as the skill says
 # instead of opening it first. A Read counts, and so does any tool call whose
 # tool_input.command (a string, or an argv array, either maybe wrapped in sh -c) has a segment
 # that starts with a file viewer naming such a script — whatever the shell tool is called. Anything else passes
@@ -10,12 +10,24 @@ set -euo pipefail
 input="$(cat)"
 tool="$(printf '%s' "$input" | jq -r '.tool_name // empty' 2>/dev/null || true)"
 
-is_script() {
+base="$(printf '%s' "$input" | jq -r '.cwd // empty' 2>/dev/null || true)"
+base="${base:-$PWD}"
+
+absolute() {
   case "$1" in
-    .agents/skills/*.sh | */.agents/skills/*.sh | .agents/refs/*.sh | */.agents/refs/*.sh | \
-      .claude/skills/*.sh | */.claude/skills/*.sh) return 0 ;;
+    /*) printf '%s' "$1" ;;
+    *) printf '%s/%s' "$base" "$1" ;;
   esac
-  return 1
+}
+
+# A symlink alone does not tell: a repo may keep its own there, and sync lists only its links in .gitignore.
+is_script() {
+  local path entry
+  path="$(absolute "$1")"
+  [[ "$path" == *.sh ]] || return 1
+  [[ "$path" =~ ^(.*/(\.agents/(skills|refs)|\.claude/skills))/([^/]+)(/.*)?$ ]] || return 1
+  entry="${BASH_REMATCH[4]}"
+  [ -L "${BASH_REMATCH[1]}/$entry" ] && grep -qxF -- "$entry" "${BASH_REMATCH[1]}/.gitignore" 2>/dev/null
 }
 
 script=
@@ -35,6 +47,12 @@ case "$tool" in
       seg="${seg%%[<>]*}"
       read -r -a words <<<"$seg" || true
       case "${words[0]:-}" in
+        cd)
+          w="${words[1]:-}"
+          w="${w#[\"\']}"
+          w="${w%[\"\']}"
+          [ -z "$w" ] || base="$(absolute "$w")"
+          ;;
         cat | head | tail | sed | less | more | bat | nl | awk | view | grep | rg)
           for w in "${words[@]:1}"; do
             w="${w#[\"\']}"

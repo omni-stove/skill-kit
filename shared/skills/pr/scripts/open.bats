@@ -55,7 +55,7 @@ STUB
   ! grep -q 'title' "$BODY" || false
 }
 
-@test "empty sections other than 目的 are left out, and an empty 目的 says so" {
+@test "empty sections other than purpose are left out, and an empty purpose says so" {
   run "$SCRIPT" <<<'{"title":"t","purpose":"","approach":"","verification":"","review_points":""}'
   [ "$status" -eq 0 ]
   [ "$(cat "$BODY")" = "$(printf '## 目的\n\n(記載なし)')" ]

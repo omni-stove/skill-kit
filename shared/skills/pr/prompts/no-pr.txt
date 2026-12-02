@@ -1,1 +1,6 @@
-Run .agents/skills/pr/scripts/open.sh "<title>" "<purpose, with refs / Closes #n>" "<approach>" "<verification>" "<review points>" [--base <branch>] [--label <name>]... — a multi-line section is one argument with real newlines ($'line 1\nline 2')
+Run .agents/skills/pr/scripts/open.sh [--base <branch>] [--draft] [--label <name>]... with a JSON object on stdin through a quoted heredoc (<<'JSON'). Write it in Japanese, in だ・である, leaving out what the code or diff shows and repeating nothing across keys. Tests, typecheck, lint and regenerated files are CI's: leave out whether they ran or pass.
+- title: the change, ending in 〜する
+- purpose: what changes and why in a sentence or two, then refs / Closes #n
+- approach: bullets of the alternatives not taken and why, or the constraints that bind the implementation; "" when none
+- verification: bullets of steps to see, locally or on a staging environment, what the change makes possible; "" when there is nothing to see
+- review_points: bullets of the assumptions and risks the reviewer must judge; "" when none

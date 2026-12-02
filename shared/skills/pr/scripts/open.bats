@@ -1,5 +1,5 @@
 #!/usr/bin/env bats
-# open.sh — the gh pr create call, the body built from the sections, and the URL passed through.
+# open.sh — the JSON on stdin, the gh pr create call, the body built from it, and the URL passed through.
 
 bats_require_minimum_version 1.5.0
 
@@ -20,52 +20,49 @@ echo "https://github.com/o/r/pull/1"
 STUB
   chmod +x "$BATS_TEST_TMPDIR/gh"
   PATH="$BATS_TEST_TMPDIR:$PATH"
+  FULL='{"title":"[chore] title","purpose":"Closes #7","approach":"- null guard","verification":"- open the list page","review_points":"- edge values"}'
 }
 
-@test "rejects too few or too many sections" {
-  run "$SCRIPT" title purpose approach
+@test "rejects a missing key, an extra key, a non-string value, an empty title or a stray argument" {
+  run "$SCRIPT" <<<'{"title":"t","purpose":"p","approach":"a","verification":"v"}'
   [ "$status" -eq 2 ]
-  run "$SCRIPT" title p a v r extra
+  run "$SCRIPT" <<<'{"title":"t","purpose":"p","approach":"a","verification":"v","review_points":"r","x":""}'
   [ "$status" -eq 2 ]
+  run "$SCRIPT" <<<'{"title":"t","purpose":"p","approach":["a"],"verification":"v","review_points":"r"}'
+  [ "$status" -eq 2 ]
+  run "$SCRIPT" <<<'{"title":"","purpose":"p","approach":"a","verification":"v","review_points":"r"}'
+  [ "$status" -eq 2 ]
+  run "$SCRIPT" title <<<"$FULL"
+  [ "$status" -eq 2 ]
+  [ ! -s "$CALLS" ]
 }
 
 @test "creates the PR against main, assigned to @me, with the body file" {
-  run --separate-stderr "$SCRIPT" '[chore] title' 'Closes #7' 'null guard' 'open the list page'
+  run --separate-stderr "$SCRIPT" <<<"$FULL"
   [ "$status" -eq 0 ]
   [ "$output" = "https://github.com/o/r/pull/1" ]
   [[ "$stderr" == *"Report the PR URL"* ]]
   grep -q 'gh pr create --base main --title \[chore\] title --assignee @me --body-file' "$CALLS"
 }
 
-@test "the body carries the four sections and not the title" {
-  run "$SCRIPT" '[chore] title' 'Closes #7' 'null guard' 'open the list page' 'edge values'
-  grep -q '^## 目的$' "$BODY"
-  grep -q 'Closes #7' "$BODY"
-  grep -q 'null guard' "$BODY"
-  grep -q 'open the list page' "$BODY"
-  grep -q 'edge values' "$BODY"
+@test "the body carries the four sections in order and not the title" {
+  run "$SCRIPT" <<<"$FULL"
+  [ "$(grep '^## ' "$BODY")" = "$(printf '## 目的\n## 実装方針\n## 確認方法\n## 見て欲しいポイント')" ]
+  grep -q '^Closes #7$' "$BODY"
+  grep -q '^- null guard$' "$BODY"
+  grep -q '^- open the list page$' "$BODY"
+  grep -q '^- edge values$' "$BODY"
   ! grep -q 'title' "$BODY" || false
 }
 
-@test "an empty review-points section gets the default" {
-  run "$SCRIPT" t p a v
-  grep -q '特になし' "$BODY"
-}
-
-@test "a literal \\n stays as text" {
-  run "$SCRIPT" t 'Closes #7\nrefs #8' a v
-  grep -qF 'Closes #7\nrefs #8' "$BODY"
-  ! grep -q '^refs #8$' "$BODY" || false
-}
-
-@test "a section that starts with a bullet is text, not a flag" {
-  run "$SCRIPT" t p a v $'- risk one\n- risk two'
+@test "empty sections other than 目的 are left out, and an empty 目的 says so" {
+  run "$SCRIPT" <<<'{"title":"t","purpose":"","approach":"","verification":"","review_points":""}'
   [ "$status" -eq 0 ]
-  grep -q '^- risk two$' "$BODY"
+  [ "$(cat "$BODY")" = "$(printf '## 目的\n\n(記載なし)')" ]
 }
 
 @test "--base, --draft and --label pass through to gh" {
-  run "$SCRIPT" --base develop --draft --label App:x --label auto t p a v
+  run "$SCRIPT" --base develop --draft --label App:x --label auto <<<"$FULL"
   [ "$status" -eq 0 ]
   grep -q -- '--base develop' "$CALLS"
   grep -q -- '--draft' "$CALLS"

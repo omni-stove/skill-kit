@@ -31,6 +31,18 @@ reply() { case "\$*" in
   *"issues/3/sub_issues"*) echo "[\$(issue 10 open '[]'),\$(issue 11 open '[]'),\$(issue 12 open '[]'),\$(issue 13 open '[{"name":"manual"}]'),\$(issue 14 open '[]'),\$(issue 15 closed '[]'),\$(issue 16 open '[{"name":"bug"}]')]" ;;
   *"issues/4/sub_issues"*) echo "[\$(issue 15 closed '[]')]" ;;
   *"issues/5/sub_issues"*) echo "[\$(issue 11 open '[]')]" ;;
+  *"issues/8/sub_issues"*) echo '[{"number":21,"state":"open","title":"残り作業","body":"親: #8","comments":0,"labels":[]}]' ;;
+  *"issues/9/sub_issues"*) echo '[{"number":22,"state":"open","title":"残り作業","body":"","comments":1,"labels":[]},{"number":23,"state":"open","title":"plain","body":"","comments":0,"labels":[]},{"number":24,"state":"open","title":"残り作業","body":"","comments":0,"labels":[]}]' ;;
+  *"issues/2"[123]"/dependencies"*) echo '[{"number":1,"state":"closed","state_reason":"completed"}]' ;;
+  *"issues/22/comments"*) echo '[{"body":"kept","user":{"login":"a","type":"User"},"author_association":"MEMBER"},{"body":"botted","user":{"login":"b","type":"Bot"},"author_association":"NONE"},{"body":"stranger","user":{"login":"c","type":"User"},"author_association":"NONE"}]' ;;
+  *"issues/22 "*) echo '{"title":"残り作業","body":"B"}' ;;
+  *"issues/24/dependencies"*) echo '[]' ;;
+  *"n=22 "*|*"n=23 "*) echo '{"data":{"repository":{"issue":{"closedByPullRequestsReferences":{"nodes":[]}}}}}' ;;
+  *"issues/6/sub_issues"*) echo '[{"number":10,"state":"open","title":"t10","labels":[]},{"number":20,"state":"open","title":"残り作業","labels":[]}]' ;;
+  *"issues/10/parent"*) echo '{"number":6}' ;;
+  *"issues/20/parent"*) echo '{"number":6}' ;;
+  *"issues/11/parent"*) echo '{"number":4}' ;;
+  *"pr create"*) echo pr9 ;;
   *"issues/10/dependencies"*) echo '[{"number":1,"state":"closed","state_reason":"completed"}]' ;;
   *"issues/11/dependencies"*) echo '[{"number":10,"state":"open","state_reason":null}]' ;;
   *"issues/12/dependencies"*) echo '[{"number":6,"state":"closed","state_reason":"not_planned"}]' ;;
@@ -172,4 +184,53 @@ STUB
   [ "$status" -eq 0 ]
   [ -d "$trees/10" ]
   [[ "$stderr" == *"is kept"* ]]
+}
+
+@test "pr.sh comments what is unimplemented on the sibling leftover issue, or says to return it" {
+  "$NEXT" 3 2>/dev/null
+  cd "$trees/10"
+  run --separate-stderr "$BATS_TEST_DIRNAME/pr.sh" 10 t b "left x"
+  [ "$status" -eq 0 ]
+  [ "$output" = pr9 ]
+  grep -qx 'gh issue comment 20 --body #10 の要求のうち、pr9 で実装しなかったもの。' "$CALLS"
+  : > "$CALLS"
+  for n in 11 20; do
+    run --separate-stderr "$BATS_TEST_DIRNAME/pr.sh" "$n" t b "left x"
+    [ "$status" -eq 0 ]
+    [[ "$stderr" == *"leaves unimplemented"* ]]
+  done
+  run --separate-stderr "$BATS_TEST_DIRNAME/pr.sh" 10 t b
+  [ "$status" -eq 0 ]
+  ! grep -q 'issue comment' "$CALLS" || false
+}
+
+@test "settle.sh comments, closes the issue and removes its worktree" {
+  "$NEXT" 3 2>/dev/null
+  cd "$trees/10"
+  run --separate-stderr "$BATS_TEST_DIRNAME/settle.sh" 10 "resolved"
+  [ "$status" -eq 0 ]
+  grep -q 'issue comment 10 --body resolved' "$CALLS"
+  grep -q 'issue close 10 --reason completed' "$CALLS"
+  [ ! -e "$trees" ]
+  ! git show-ref --verify --quiet refs/heads/issue-10 || false
+}
+
+@test "next.sh closes an uncommented leftover issue once its blockers closed, and starts one with a comment" {
+  run --separate-stderr "$NEXT" 8
+  [ "$status" -eq 0 ]
+  [ "$output" = "$(printf 'closed\t21\t残り作業\t')" ]
+  grep -q 'issue close 21 --reason completed' "$CALLS"
+  [[ "$stderr" == "Tell the user every sub-issue of #8 is closed."* ]]
+  run --separate-stderr "$NEXT" 9
+  [ "${lines[0]}" = "$(printf 'start\t22\t残り作業\t%s' "$trees/22")" ]
+  [ "${lines[1]}" = "$(printf 'start\t23\tplain\t%s' "$trees/23")" ]
+  [ "${lines[2]}" = "$(printf 'waiting\t24\t残り作業\tno blocker set')" ]
+  [ "$(grep -c 'issue close' "$CALLS")" -eq 1 ]
+}
+
+@test "issue.sh prints the issue and the comments of bots and the repo's own people" {
+  run "$BATS_TEST_DIRNAME/issue.sh" 22
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"# 残り作業"*B*kept*botted* ]]
+  [[ "$output" != *stranger* ]]
 }

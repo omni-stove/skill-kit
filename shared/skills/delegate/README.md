@@ -15,7 +15,9 @@ flowchart TD
   wait -- "no" --> worker{ISSUE_WORKER=off?}
   worker -- "yes" --> local[unlabeled issue<br/>for local work]
   worker -- "no" --> now[labeled issue<br/>for the worker]
-  issues --> leftover[one 残り作業 issue: collects what<br/>the others leave unimplemented,<br/>settled once all but manual close]
+  issues --> any{any child<br/>besides manual?}
+  any -- "yes" --> leftover[one 残り作業 issue: collects what<br/>the others leave unimplemented,<br/>settled once all but manual close]
+  any -- "no" --> report
   leftover --> report
   manual --> report[/parent link, child issues,<br/>waits, the 残り作業 and<br/>manual issues<br/>and reused issues/]
   later --> report

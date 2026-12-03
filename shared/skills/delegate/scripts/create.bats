@@ -189,3 +189,12 @@ STUB
   ! grep -q 'blocked_by -F issue_id=125' "$CALLS" || false
   grep -q 'issues/9/dependencies/blocked_by -F issue_id=126' "$CALLS"
 }
+
+@test "create.sh files no leftover issue under a parent with no child, and a manual one waiting on nothing" {
+  run "$CREATE" --parent 12 leftover
+  [ "$status" -eq 0 ]
+  [ -z "$output" ]
+  run "$CREATE" --parent 12 manual "Title" --task T --check C
+  [ "$status" -eq 0 ]
+  ! grep -q 'dependencies' "$CALLS" || false
+}

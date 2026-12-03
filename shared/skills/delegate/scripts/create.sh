@@ -12,7 +12,8 @@
 # worker, so it is always labeled, and is blocked by the parent's open leftover issue alone; the
 # parent takes only one, filed after that. The leftover issue, titled 残り作業, collects as comments what the
 # other children leave unimplemented; it is unlabeled and blocked by every child but the manual one.
-# An open one the parent already has gets the blockers it lacks instead.
+# An open one the parent already has gets the blockers it lacks instead. Under a parent with
+# no such child none is filed, and the manual issue waits on nothing.
 set -euo pipefail
 
 usage() { echo "usage: create.sh --parent <number> [--after <number>[,<number>...]] <bug|implementation> <title> --task <text> --check <text> | create.sh --parent <number> manual <title> --task <text> --check <text> | create.sh --parent <number> leftover" >&2; exit 2; }
@@ -49,6 +50,8 @@ if [ "${1:-}" = leftover ]; then
   work="$(awk -F '\t' '$2 == "work" { print $1 }' <<< "$children")"
   url="$(awk -F '\t' '$2 == "leftover" && $3 == "open" { print $4; exit }' <<< "$children")"
   if [ -z "$url" ]; then
+    # With nothing to wait on it would never close, and the manual issue would wait on it forever
+    [ -n "$work" ] || exit 0
     url="$("${GH_CMD:-gh}" issue create --title "残り作業" --body "親: #${parent}
 
 ## やること
@@ -87,7 +90,7 @@ if [ "$type" = manual ]; then
   existing="$(printf '%s\n' "$children" | awk -F '\t' '$2 ~ /(^|,)manual(,|$)/ { print $1; exit }')"
   [ -z "$existing" ] || { echo "create.sh: #${parent} already has manual issue #${existing}; add these steps to it with gh issue edit ${existing} instead" >&2; exit 1; }
   after="$(printf '%s\n' "$children" | awk -F '\t' '$3 == "true" { print $1; exit }')"
-  [ -n "$after" ] || { echo "create.sh: #${parent} has no open 残り作業 issue for the manual issue to wait on — run create.sh --parent ${parent} leftover, then rerun" >&2; exit 1; }
+  [ -n "$after" ] || [ -z "$children" ] || { echo "create.sh: #${parent} has no open 残り作業 issue for the manual issue to wait on — run create.sh --parent ${parent} leftover, then rerun" >&2; exit 1; }
   # Repos set up for the worker have bug and implementation but not this one; it already exists after the first run.
   "${GH_CMD:-gh}" label create manual --description "Done by hand on the user's machine, not by the issue worker" >/dev/null 2>&1 || true
 fi

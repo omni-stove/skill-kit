@@ -15,7 +15,9 @@ flowchart TD
   wait -- "いいえ" --> worker{ISSUE_WORKER=off?}
   worker -- "はい" --> local[手元で進める<br/>ラベルなしIssue]
   worker -- "いいえ" --> now[ワーカー向けの<br/>ラベル付きIssue]
-  issues --> leftover[残り作業Issue:<br/>他で実装しなかったものを集め、<br/>manual以外が閉じたあと一括で決める]
+  issues --> any{manual以外の<br/>子がある?}
+  any -- "ある" --> leftover[残り作業Issue:<br/>他で実装しなかったものを集め、<br/>manual以外が閉じたあと一括で決める]
+  any -- "ない" --> report
   leftover --> report
   manual --> report[/親へのリンク・子Issue・<br/>待ち・残り作業Issue・manual Issue・<br/>再利用したIssue/]
   later --> report

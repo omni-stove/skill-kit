@@ -30,7 +30,7 @@ case "\$1 \$2" in
   "api repos/{owner}/{repo}/issues/9") echo 129 ;;
   "api repos/{owner}/{repo}/issues/4/sub_issues") echo '[{"number":5,"labels":[{"name":"implementation"}]},{"number":9,"labels":[]}]' | jq -r "\${@: -1}" ;;
   "api repos/{owner}/{repo}/issues/8/sub_issues") echo '[{"number":5,"title":"a","state":"open","labels":[],"html_url":"u5"},{"number":6,"title":"b","state":"open","labels":[],"html_url":"u6"},{"number":9,"title":"m","state":"open","labels":[{"name":"manual"}],"html_url":"u9"}]' | jq -r "\${@: -1}" ;;
-  "api repos/{owner}/{repo}/issues/2/sub_issues") echo '[{"number":5,"title":"a","state":"open","labels":[],"html_url":"u5"},{"number":9,"title":"m","state":"open","labels":[{"name":"manual"}],"html_url":"u9"}]' | jq -r "\${@: -1}" ;;
+  "api repos/{owner}/{repo}/issues/2/sub_issues") echo '[{"number":5,"title":"a","state":"open","labels":[],"html_url":"u5"},{"number":6,"title":"残り作業","state":"closed","labels":[],"html_url":"u6"}]' | jq -r "\${@: -1}" ;;
   "api repos/{owner}/{repo}/issues/1/sub_issues") echo '[{"number":5,"title":"a","state":"open","labels":[],"html_url":"u5"},{"number":6,"title":"b","state":"open","labels":[],"html_url":"u6"},{"number":9,"title":"残り作業","state":"open","labels":[],"html_url":"https://github.com/o/r/issues/9"}]' | jq -r "\${@: -1}" ;;
   "api repos/{owner}/{repo}/issues/3/sub_issues") echo '[{"number":7,"title":"child","labels":[{"name":"implementation"}],"type":null,"html_url":"u7"},{"number":9,"title":"next","labels":[],"type":{"name":"Bug"},"html_url":"u9"},{"number":10,"title":"key","labels":[{"name":"manual"}],"type":null,"html_url":"u10"}]' | jq -r "\${@: -1}" ;;
   "api repos/{owner}/{repo}/issues/9/dependencies/blocked_by") echo '#7 #8' ;;
@@ -85,7 +85,7 @@ STUB
   ! grep -q -- '--label' "$CALLS" || false
   grep -q -- '-f type=Bug' "$CALLS"
   : > "$CALLS"
-  ISSUE_WORKER=off run "$CREATE" --parent 4 manual "Title" --task T --check C
+  ISSUE_WORKER=off run "$CREATE" --parent 1 manual "Title" --task T --check C
   [ "$status" -eq 0 ]
   grep -q -- '--label manual' "$CALLS"
   : > "$CALLS"
@@ -100,14 +100,21 @@ STUB
   [[ "$stderr" == *"done on this machine"* ]]
 }
 
-@test "create.sh files a manual issue labeled, creating the label, blocked by every other child" {
-  run "$CREATE" --parent 4 manual "Title" --task T --check C
+@test "create.sh files a manual issue labeled, creating the label, blocked by the leftover issue alone" {
+  run "$CREATE" --parent 1 manual "Title" --task T --check C
   [ "$status" -eq 0 ]
   grep -q 'label create manual' "$CALLS"
   grep -q -- '--label manual' "$CALLS"
-  grep -q 'issues/7/dependencies/blocked_by -F issue_id=125' "$CALLS"
   grep -q 'issues/7/dependencies/blocked_by -F issue_id=129' "$CALLS"
+  [ "$(grep -c 'dependencies/blocked_by -F' "$CALLS")" -eq 1 ]
   ! grep -q 'type=Bug' "$CALLS" || false
+}
+
+@test "create.sh refuses a manual issue when the parent has no open leftover issue" {
+  run --separate-stderr "$CREATE" --parent 2 manual "Title" --task T --check C
+  [ "$status" -eq 1 ]
+  [[ "$stderr" == *"create.sh --parent 2 leftover"* ]]
+  ! grep -q 'issue create' "$CALLS" || false
 }
 
 @test "create.sh refuses --after on a manual issue and a second manual issue under one parent" {
@@ -162,7 +169,7 @@ STUB
   [ "$status" -eq 2 ]
 }
 
-@test "create.sh leftover files one unlabeled issue blocked by the children but the manual one, which waits on it" {
+@test "create.sh leftover files one unlabeled issue blocked by the children" {
   run "$CREATE" --parent 8 leftover
   [ "$status" -eq 0 ]
   [ "$output" = "https://github.com/o/r/issues/7" ]
@@ -172,7 +179,6 @@ STUB
   grep -q 'issues/7/dependencies/blocked_by -F issue_id=125' "$CALLS"
   grep -q 'issues/7/dependencies/blocked_by -F issue_id=126' "$CALLS"
   ! grep -q 'issues/7/dependencies/blocked_by -F issue_id=129' "$CALLS" || false
-  grep -q 'issues/9/dependencies/blocked_by -F issue_id=123' "$CALLS"
 }
 
 @test "create.sh leftover adds the missing blockers to the parent's open one" {
@@ -182,11 +188,4 @@ STUB
   ! grep -q 'issue create' "$CALLS" || false
   ! grep -q 'blocked_by -F issue_id=125' "$CALLS" || false
   grep -q 'issues/9/dependencies/blocked_by -F issue_id=126' "$CALLS"
-}
-
-@test "create.sh leftover files nothing under a parent with one other child" {
-  run "$CREATE" --parent 2 leftover
-  [ "$status" -eq 0 ]
-  [ -z "$output" ]
-  ! grep -q 'issue create' "$CALLS" || false
 }

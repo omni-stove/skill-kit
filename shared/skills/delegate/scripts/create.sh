@@ -9,11 +9,10 @@
 # implementation is filed unlabeled, a bug also getting the Bug issue type, so its label can be
 # added once they close. With ISSUE_WORKER=off every bug and implementation is filed that way, so
 # no worker starts it and it is done on this machine. A manual issue is for the user, not the
-# worker, so it is always labeled, and is blocked by every child the parent already has; the
-# parent takes only one, filed last. The leftover issue, titled 残り作業, collects as comments what the
+# worker, so it is always labeled, and is blocked by the parent's open leftover issue alone; the
+# parent takes only one, filed after that. The leftover issue, titled 残り作業, collects as comments what the
 # other children leave unimplemented; it is unlabeled and blocked by every child but the manual one.
-# An open one the parent already has gets the blockers it lacks instead, and an open manual issue is
-# made to wait on it. With fewer than two such children none is filed and nothing is printed.
+# An open one the parent already has gets the blockers it lacks instead.
 set -euo pipefail
 
 usage() { echo "usage: create.sh --parent <number> [--after <number>[,<number>...]] <bug|implementation> <title> --task <text> --check <text> | create.sh --parent <number> manual <title> --task <text> --check <text> | create.sh --parent <number> leftover" >&2; exit 2; }
@@ -48,10 +47,8 @@ if [ "${1:-}" = leftover ]; then
     --jq '.[] | (if any(.labels[]; .name == "manual") then "manual" elif .title == "残り作業" then "leftover" else "work" end) as $k
           | "\(.number)\t\($k)\t\(.state)\t\(.html_url)"')"
   work="$(awk -F '\t' '$2 == "work" { print $1 }' <<< "$children")"
-  manual="$(awk -F '\t' '$2 == "manual" && $3 == "open" { print $1; exit }' <<< "$children")"
   url="$(awk -F '\t' '$2 == "leftover" && $3 == "open" { print $4; exit }' <<< "$children")"
   if [ -z "$url" ]; then
-    [ "$(awk 'NF { n++ } END { print n + 0 }' <<< "$work")" -ge 2 ] || exit 0
     url="$("${GH_CMD:-gh}" issue create --title "残り作業" --body "親: #${parent}
 
 ## やること
@@ -67,10 +64,6 @@ if [ "${1:-}" = leftover ]; then
   number="${url##*/}"
   has="$("${GH_CMD:-gh}" api --paginate "repos/{owner}/{repo}/issues/${number}/dependencies/blocked_by" --jq '.[].number')"
   for n in $work; do grep -qx "$n" <<< "$has" || block "$number" "$n"; done
-  if [ -n "$manual" ]; then
-    has="$("${GH_CMD:-gh}" api --paginate "repos/{owner}/{repo}/issues/${manual}/dependencies/blocked_by" --jq '.[].number')"
-    grep -qx "$number" <<< "$has" || block "$manual" "$number"
-  fi
   exit 0
 fi
 
@@ -90,10 +83,11 @@ case "$type" in bug|implementation|manual) ;; *) usage ;; esac
 
 if [ "$type" = manual ]; then
   [ -z "$after" ] || usage
-  children="$("${GH_CMD:-gh}" api "repos/{owner}/{repo}/issues/${parent}/sub_issues" --paginate --jq '.[] | "\(.number)\t\([.labels[].name] | join(","))"')"
+  children="$("${GH_CMD:-gh}" api "repos/{owner}/{repo}/issues/${parent}/sub_issues" --paginate --jq '.[] | "\(.number)\t\([.labels[].name] | join(","))\t\(.state == "open" and .title == "残り作業")"')"
   existing="$(printf '%s\n' "$children" | awk -F '\t' '$2 ~ /(^|,)manual(,|$)/ { print $1; exit }')"
   [ -z "$existing" ] || { echo "create.sh: #${parent} already has manual issue #${existing}; add these steps to it with gh issue edit ${existing} instead" >&2; exit 1; }
-  after="$(printf '%s\n' "$children" | cut -f1 | paste -sd, -)"
+  after="$(printf '%s\n' "$children" | awk -F '\t' '$3 == "true" { print $1; exit }')"
+  [ -n "$after" ] || { echo "create.sh: #${parent} has no open 残り作業 issue for the manual issue to wait on — run create.sh --parent ${parent} leftover, then rerun" >&2; exit 1; }
   # Repos set up for the worker have bug and implementation but not this one; it already exists after the first run.
   "${GH_CMD:-gh}" label create manual --description "Done by hand on the user's machine, not by the issue worker" >/dev/null 2>&1 || true
 fi

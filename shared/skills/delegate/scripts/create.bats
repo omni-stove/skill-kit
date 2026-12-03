@@ -19,12 +19,19 @@ case "\$1 \$2" in
       *) echo "\${ISSUE_STATE:-OPEN}" ;;
     esac ;;
   "issue list") echo '[{"number":1,"title":"old bug","labels":[{"name":"bug"}],"url":"u1"},{"number":2,"title":"idea","labels":[{"name":"question"}],"url":"u2"},{"number":4,"title":"held","labels":[],"url":"u4"},{"number":8,"title":"by hand","labels":[{"name":"manual"}],"url":"u8"}]' ;;
-  "api --paginate") echo 4 ;;
+  "api --paginate") case "\$3" in
+      *issues/9/dependencies*) if [ -n "\${LEFTOVER_HAS:-}" ]; then echo "\$LEFTOVER_HAS"; fi ;;
+      *dependencies*) ;;
+      *) echo 4 ;;
+    esac ;;
   "api repos/{owner}/{repo}/issues/7") echo 123 ;;
   "api repos/{owner}/{repo}/issues/5") echo 125 ;;
   "api repos/{owner}/{repo}/issues/6") echo 126 ;;
   "api repos/{owner}/{repo}/issues/9") echo 129 ;;
   "api repos/{owner}/{repo}/issues/4/sub_issues") echo '[{"number":5,"labels":[{"name":"implementation"}]},{"number":9,"labels":[]}]' | jq -r "\${@: -1}" ;;
+  "api repos/{owner}/{repo}/issues/8/sub_issues") echo '[{"number":5,"title":"a","state":"open","labels":[],"html_url":"u5"},{"number":6,"title":"b","state":"open","labels":[],"html_url":"u6"},{"number":9,"title":"m","state":"open","labels":[{"name":"manual"}],"html_url":"u9"}]' | jq -r "\${@: -1}" ;;
+  "api repos/{owner}/{repo}/issues/2/sub_issues") echo '[{"number":5,"title":"a","state":"open","labels":[],"html_url":"u5"},{"number":9,"title":"m","state":"open","labels":[{"name":"manual"}],"html_url":"u9"}]' | jq -r "\${@: -1}" ;;
+  "api repos/{owner}/{repo}/issues/1/sub_issues") echo '[{"number":5,"title":"a","state":"open","labels":[],"html_url":"u5"},{"number":6,"title":"b","state":"open","labels":[],"html_url":"u6"},{"number":9,"title":"残り作業","state":"open","labels":[],"html_url":"https://github.com/o/r/issues/9"}]' | jq -r "\${@: -1}" ;;
   "api repos/{owner}/{repo}/issues/3/sub_issues") echo '[{"number":7,"title":"child","labels":[{"name":"implementation"}],"type":null,"html_url":"u7"},{"number":9,"title":"next","labels":[],"type":{"name":"Bug"},"html_url":"u9"},{"number":10,"title":"key","labels":[{"name":"manual"}],"type":null,"html_url":"u10"}]' | jq -r "\${@: -1}" ;;
   "api repos/{owner}/{repo}/issues/9/dependencies/blocked_by") echo '#7 #8' ;;
   "api repos/{owner}/{repo}/issues/10/dependencies/blocked_by") echo '#7' ;;
@@ -153,4 +160,33 @@ STUB
   [[ "$output" == *"$(printf 'manual\tkey\tu10\t#7')"* ]]
   run "$BATS_TEST_DIRNAME/report.sh" x
   [ "$status" -eq 2 ]
+}
+
+@test "create.sh leftover files one unlabeled issue blocked by the children but the manual one, which waits on it" {
+  run "$CREATE" --parent 8 leftover
+  [ "$status" -eq 0 ]
+  [ "$output" = "https://github.com/o/r/issues/7" ]
+  grep -q -- '--title 残り作業' "$CALLS"
+  ! grep -q -- '--label' "$CALLS" || false
+  grep -q 'issues/8/sub_issues -F sub_issue_id=123' "$CALLS"
+  grep -q 'issues/7/dependencies/blocked_by -F issue_id=125' "$CALLS"
+  grep -q 'issues/7/dependencies/blocked_by -F issue_id=126' "$CALLS"
+  ! grep -q 'issues/7/dependencies/blocked_by -F issue_id=129' "$CALLS" || false
+  grep -q 'issues/9/dependencies/blocked_by -F issue_id=123' "$CALLS"
+}
+
+@test "create.sh leftover adds the missing blockers to the parent's open one" {
+  LEFTOVER_HAS=5 run "$CREATE" --parent 1 leftover
+  [ "$status" -eq 0 ]
+  [ "$output" = "https://github.com/o/r/issues/9" ]
+  ! grep -q 'issue create' "$CALLS" || false
+  ! grep -q 'blocked_by -F issue_id=125' "$CALLS" || false
+  grep -q 'issues/9/dependencies/blocked_by -F issue_id=126' "$CALLS"
+}
+
+@test "create.sh leftover files nothing under a parent with one other child" {
+  run "$CREATE" --parent 2 leftover
+  [ "$status" -eq 0 ]
+  [ -z "$output" ]
+  ! grep -q 'issue create' "$CALLS" || false
 }

@@ -9,6 +9,8 @@
 #   waiting  a blocker is still open; <detail> lists the open ones
 #   dropped  no blocker is open but one closed as not planned; <detail> lists those
 #   manual   labeled manual, the user's to do by hand; <detail> lists its open blockers
+#   closed   titled 残り作業, where the sub-issues' unimplemented parts are collected, with no comment once no
+#            blocker is open; closed as completed now. With no blocker set it is waiting
 #   worker   labeled for the issue worker (bug, security, prototype, implementation), so left to it
 # Ends with what to do next.
 # usage: next.sh <parent> [<number>...]   (numbers: dropped sub-issues to start as they stand)
@@ -32,15 +34,17 @@ subs="$(gh api "repos/{owner}/{repo}/issues/$parent/sub_issues" --paginate \
   --jq '.[] | select(.state == "open")
         | "\(.number)\t\(if any(.labels[]; .name == "manual") then "manual"
                          elif any(.labels[]; .name | IN("bug", "security", "prototype", "implementation")) then "worker"
+                         elif .title == "残り作業" and .comments == 0 then "blank"
                          else "-" end)\t\(.title)"')"
 
 base=
 active=
+remaining=
 manual_left=
 dropped_left=
 while IFS=$'\t' read -r number owner title; do
   [ -n "$number" ] || continue
-  if [ "$owner" = worker ]; then printf 'worker\t%s\t%s\t\n' "$number" "$title"; continue; fi
+  if [ "$owner" = worker ]; then remaining=1; printf 'worker\t%s\t%s\t\n' "$number" "$title"; continue; fi
   blockers="$(gh api "repos/{owner}/{repo}/issues/$number/dependencies/blocked_by" \
     --jq '.[] | "\(.number) \(.state) \(.state_reason)"')"
   open=
@@ -53,6 +57,10 @@ while IFS=$'\t' read -r number owner title; do
   dir="$trees/$number"
   if [ "$owner" = manual ]; then state=manual; detail="${open# }"; manual_left=1
   elif [ -n "$open" ]; then state=waiting; detail="${open# }"
+  elif [ "$owner" = blank ] && [ -z "$blockers" ]; then state=waiting; detail="no blocker set"
+  elif [ "$owner" = blank ]; then
+    gh issue close "$number" --reason completed >/dev/null
+    state=closed; detail=
   elif [ -n "$dropped" ] && [[ "$forced" != *" $number "* ]]; then state=dropped; detail="${dropped# }"; dropped_left=1
   else
     # shellcheck disable=SC2016
@@ -79,11 +87,12 @@ while IFS=$'\t' read -r number owner title; do
     fi
     active=1
   fi
+  [ "$state" = closed ] || remaining=1
   printf '%s\t%s\t%s\t%s\n' "$state" "$number" "$title" "$detail"
 done <<< "$subs"
 
 if [ -n "$active" ]; then prompt start parent="$parent" >&2
-elif [ -n "$subs" ]; then prompt stuck >&2
+elif [ -n "$remaining" ]; then prompt stuck >&2
 else prompt finished parent="$parent" >&2; fi
 [ -z "$manual_left" ] || prompt manual >&2
 [ -z "$dropped_left" ] || prompt dropped parent="$parent" >&2

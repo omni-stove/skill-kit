@@ -1,0 +1,1 @@
+{model} saved {out}. Give the user that path. Revise the prompt as the user says, and generate again when told.

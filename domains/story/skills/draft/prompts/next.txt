@@ -1,0 +1,3 @@
+Read lines {from}-{to} of {out}, then save to {events} the story so far, compacted: the events in order, the names introduced, and where the text stops.
+
+You judge whether the text has reached the plot's end. If it has, run {finish} "{file}"; otherwise run {neon} "{file}" with a 10-minute timeout.

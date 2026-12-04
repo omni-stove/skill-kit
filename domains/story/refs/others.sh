@@ -2,7 +2,7 @@
 # Usage: others.sh [--earlier] <file>   (a plot file, or the story file itself)
 # Prints the other plot and story files around the source, one per number, in
 # order: the story file where a number has one, else its plot file. A plot file
-# pairs with a story file as write and draft map it: plot/<x>.md -> ../<leading
+# pairs with a story file as write maps it: plot/<x>.md -> ../<leading
 # number of x, else x>.txt. The source and its own pair are left out.
 # With --earlier, prints only the numbers below the source's; a file without a
 # number has no known place in the order, so it is left out, and a source

@@ -1,2 +1,0 @@
-
-Leave {file} as it is, save the notes to {notes} by the loaded rules, and run {report} "{file}" "{out}"

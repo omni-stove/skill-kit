@@ -11,11 +11,9 @@ flowchart TD
   outline --> plot[plot]
   outline --> split
   memo[an outline or memo] --> split[split-plot]
-  plot --> draft[draft<br/>whole plot at once]
-  draft -- "feedback" --> plot
-  draft --> write
+  outline --> draft[draft<br/>the whole story from a rough plot]
+  draft -- "adopted" --> write
   plot --> write
-  plot --> draftall[draft-all<br/>every plot at once]
   split --> write[write<br/>written, then fixed by the guards]
   write --> checks[check the draft]
   checks -- "fix" --> write
@@ -41,7 +39,6 @@ flowchart TD
 
 - [write](skills/write/README.md)
 - [draft](skills/draft/README.md)
-- [draft-all](skills/draft-all/README.md)
 - [load](../../shared/skills/load/README.md)
 
 ## 4. Checking and fixing

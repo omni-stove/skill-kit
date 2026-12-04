@@ -11,11 +11,9 @@ flowchart TD
   outline --> plot[plot]
   outline --> split
   memo[構成案やメモ] --> split[split-plot]
-  plot --> draft[draft<br/>プロット全体を一気に]
-  draft -- "FB" --> plot
-  draft --> write
+  outline --> draft[draft<br/>ざっくりプロットから全体を]
+  draft -- "採用" --> write
   plot --> write
-  plot --> draftall[draft-all<br/>全プロットをまとめて]
   split --> write[write<br/>書いてからguardで直す]
   write --> checks[本文をチェック]
   checks -- "修正" --> write
@@ -41,7 +39,6 @@ flowchart TD
 
 - [write](skills/write/README.ja.md)
 - [draft](skills/draft/README.ja.md)
-- [draft-all](skills/draft-all/README.ja.md)
 - [load](../../shared/skills/load/README.ja.md)
 
 ## 4. チェックと修正

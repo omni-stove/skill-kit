@@ -1,0 +1,9 @@
+Continue the story this plot outlines from where the story so far leaves off, to the plot's end. Write only the continuation.
+
+# Plot
+
+{plot}
+
+# The story so far
+
+{events}

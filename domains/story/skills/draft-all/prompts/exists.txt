@@ -1,1 +1,0 @@
-The files on the Exists lines hold an earlier draft. Ask "Overwrite them with the new drafts?" and wait for the response, then run {plots} --overwrite on yes and {plots} --keep on no.

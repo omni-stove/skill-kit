@@ -1,0 +1,1 @@
+An image API key is set. Build the prompt in prose, and leave the format out of the question. Revise the prompt as the user says, without asking whether to generate. When the user tells you to generate, pipe the prompt to `.agents/refs/image-gen/scripts/generate.sh <the framing's aspect ratio> images/<this skill's name>/<the subject in lowercase ASCII, hyphenated>.png`.

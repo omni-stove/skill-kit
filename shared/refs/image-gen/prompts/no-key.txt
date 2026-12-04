@@ -1,0 +1,1 @@
+Neither GEMINI_API_KEY nor OPENAI_API_KEY is set. Before anything else, tell the user that without one you build only the prompt, not the image.

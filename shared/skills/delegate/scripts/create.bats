@@ -1,5 +1,5 @@
 #!/usr/bin/env bats
-# delegate scripts — argument checks, the label on creation or the blockers, the one manual issue per parent, and the parent link.
+# delegate scripts — argument checks, the label on creation or the blockers, the one manual issue per parent, the parent link and assignees, reused issues, and a lone issue.
 
 bats_require_minimum_version 1.5.0
 
@@ -15,6 +15,7 @@ case "\$1 \$2" in
   "issue create") echo "https://github.com/o/r/issues/7" ;;
   "issue view")
     case "\$*" in
+      *assignees*) echo "\${ASSIGNEES:-}" ;;
       *url*) echo "https://github.com/o/r/issues/\$3" ;;
       *) echo "\${ISSUE_STATE:-OPEN}" ;;
     esac ;;
@@ -197,4 +198,60 @@ STUB
   run "$CREATE" --parent 12 manual "Title" --task T --check C
   [ "$status" -eq 0 ]
   ! grep -q 'dependencies' "$CALLS" || false
+}
+
+@test "create.sh gives every issue it creates the parent's assignees" {
+  ASSIGNEES=alice,bob run "$CREATE" --parent 3 implementation "Title" --task T --check C
+  [ "$status" -eq 0 ]
+  grep -q -- '--label implementation --assignee alice,bob' "$CALLS"
+  : > "$CALLS"
+  ASSIGNEES=alice run "$CREATE" --parent 8 leftover
+  [ "$status" -eq 0 ]
+  grep -q -- '--title 残り作業 .*' "$CALLS"
+  grep -q -- '--assignee alice' "$CALLS"
+  : > "$CALLS"
+  run "$CREATE" --parent 3 implementation "Title" --task T --check C
+  ! grep -q -- '--assignee' "$CALLS" || false
+}
+
+@test "create.sh reuse links an existing issue as a child without filing one" {
+  run "$CREATE" --parent 3 reuse 6
+  [ "$status" -eq 0 ]
+  [ "$output" = "https://github.com/o/r/issues/6" ]
+  grep -q 'issues/3/sub_issues -F sub_issue_id=126' "$CALLS"
+  ! grep -q 'issue create' "$CALLS" || false
+  run "$CREATE" --parent 3 reuse x
+  [ "$status" -eq 2 ]
+  run "$CREATE" --parent 3 --after 5 reuse 6
+  [ "$status" -eq 2 ]
+}
+
+@test "single.sh files one labeled issue with no parent" {
+  run --separate-stderr "$BATS_TEST_DIRNAME/single.sh" bug "Title" --task T --check C
+  [ "$status" -eq 0 ]
+  [ "$output" = "https://github.com/o/r/issues/7" ]
+  grep -q -- '--label bug' "$CALLS"
+  ! grep -q -- '親:' "$CALLS" || false
+  ! grep -q 'sub_issues' "$CALLS" || false
+  [[ "$stderr" == *"worker starts it"* ]]
+  run "$BATS_TEST_DIRNAME/single.sh" manual "Title" --task T --check C
+  [ "$status" -eq 2 ]
+}
+
+@test "single.sh --issue comments the task on the issue, then labels it" {
+  run --separate-stderr "$BATS_TEST_DIRNAME/single.sh" --issue 5 implementation --task T --check C
+  [ "$status" -eq 0 ]
+  [ "$output" = "https://github.com/o/r/issues/5" ]
+  [ "$(grep -n 'issue comment 5' "$CALLS" | cut -d: -f1)" -lt "$(grep -n 'issue edit 5 --add-label implementation' "$CALLS" | cut -d: -f1)" ]
+  ! grep -q 'issue create' "$CALLS" || false
+  ISSUE_STATE=CLOSED run "$BATS_TEST_DIRNAME/single.sh" --issue 5 bug --task T --check C
+  [ "$status" -eq 1 ]
+}
+
+@test "single.sh leaves the label off and types a bug Bug with ISSUE_WORKER=off" {
+  ISSUE_WORKER=off run --separate-stderr "$BATS_TEST_DIRNAME/single.sh" bug "Title" --task T --check C
+  [ "$status" -eq 0 ]
+  ! grep -q -- '--label' "$CALLS" || false
+  grep -q 'PATCH repos/{owner}/{repo}/issues/7 -f type=Bug' "$CALLS"
+  [[ "$stderr" == *"done on this machine"* ]]
 }

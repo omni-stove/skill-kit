@@ -3,6 +3,7 @@
 #   create.sh --parent <number> [--after <number>[,<number>...]] <bug|implementation> <title> --task <text> --check <text>
 #   create.sh --parent <number> manual <title> --task <text> --check <text>
 #   create.sh --parent <number> leftover
+#   create.sh --parent <number> reuse <number>
 # The body is a parent line, then the task and how a person checks it done, under fixed headings.
 # Without --after the label goes on at creation, so the worker's labeled event fires exactly once.
 # With --after the issue is marked blocked by those issues (GitHub's issue dependencies); a bug or
@@ -14,9 +15,11 @@
 # other children leave unimplemented; it is unlabeled and blocked by every child but the manual one.
 # An open one the parent already has gets the blockers it lacks instead. Under a parent with
 # no such child none is filed, and the manual issue waits on nothing.
+# Every issue it creates takes the parent's assignees. reuse makes an existing issue a child as it
+# stands, so the leftover issue waits on it too.
 set -euo pipefail
 
-usage() { echo "usage: create.sh --parent <number> [--after <number>[,<number>...]] <bug|implementation> <title> --task <text> --check <text> | create.sh --parent <number> manual <title> --task <text> --check <text> | create.sh --parent <number> leftover" >&2; exit 2; }
+usage() { echo "usage: create.sh --parent <number> [--after <number>[,<number>...]] <bug|implementation> <title> --task <text> --check <text> | create.sh --parent <number> manual <title> --task <text> --check <text> | create.sh --parent <number> leftover | create.sh --parent <number> reuse <number>" >&2; exit 2; }
 [ "${1:-}" = "--parent" ] && [[ "${2:-}" =~ ^[0-9]+$ ]] || usage
 parent="$2"
 shift 2
@@ -41,6 +44,22 @@ block() {
     "${GH_CMD:-gh}" api --method POST "repos/{owner}/{repo}/issues/$1/dependencies/blocked_by" -F "issue_id=${id}" >/dev/null ||
     echo "warning: could not mark #$1 as blocked by #$2" >&2
 }
+assignees="$("${GH_CMD:-gh}" issue view "$parent" --json assignees --jq '[.assignees[].login] | join(",")')"
+create() {
+  if [ -n "$assignees" ]; then
+    "${GH_CMD:-gh}" issue create "$@" --assignee "$assignees"
+  else
+    "${GH_CMD:-gh}" issue create "$@"
+  fi
+}
+
+if [ "${1:-}" = reuse ]; then
+  [ $# -eq 2 ] && [[ "$2" =~ ^[0-9]+$ ]] && [ -z "$after" ] || usage
+  url="$("${GH_CMD:-gh}" issue view "$2" --json url --jq .url)"
+  echo "$url"
+  link "$url"
+  exit 0
+fi
 
 if [ "${1:-}" = leftover ]; then
   [ $# -eq 1 ] && [ -z "$after" ] || usage
@@ -52,7 +71,7 @@ if [ "${1:-}" = leftover ]; then
   if [ -z "$url" ]; then
     # With nothing to wait on it would never close, and the manual issue would wait on it forever
     [ -n "$work" ] || exit 0
-    url="$("${GH_CMD:-gh}" issue create --title "残り作業" --body "親: #${parent}
+    url="$(create --title "残り作業" --body "親: #${parent}
 
 ## やること
 
@@ -97,9 +116,9 @@ fi
 unlabeled=
 if [ "$type" != manual ] && { [ -n "$after" ] || [ "${ISSUE_WORKER:-}" = off ]; }; then unlabeled=1; fi
 if [ -n "$unlabeled" ]; then
-  url="$("${GH_CMD:-gh}" issue create --title "$title" --body "$body")"
+  url="$(create --title "$title" --body "$body")"
 else
-  url="$("${GH_CMD:-gh}" issue create --title "$title" --body "$body" --label "$type")"
+  url="$(create --title "$title" --body "$body" --label "$type")"
 fi
 echo "$url"
 number="${url##*/}"

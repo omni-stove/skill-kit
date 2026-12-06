@@ -13,8 +13,8 @@ Split it into issues that touch disjoint files, each holding as much as one agen
 
 Label each issue `bug`, which fixes existing behavior, or `implementation`, which is new work at production quality with real data access and tests. Write the task as what to do, with the decisions it rests on, and the check as how a person confirms it by hand, following the loaded rules.
 
-Split the other issues so each runs without the user. Add one `manual` issue whose task is, in the order the user does them, every step only the user can do on their machine, by hand or with computer use, and the checks of the other issues; its check is how the user confirms the whole task works.
+Split the other issues so each runs without the user. When the user has steps only they can do on their machine, by hand or with computer use, add one `manual` issue whose task is those steps and the checks of the other issues, in the order the user does them; its check is how the user confirms the whole task works.
 
 Run `.agents/skills/delegate/scripts/similar.sh <keywords from the task>...`
 
-Run `.agents/skills/delegate/scripts/parent.sh --issue <number> "<body>"` with the issue the conversation points at as the task's origin, or `.agents/skills/delegate/scripts/parent.sh "<title>" "<body>"` when there is none. The body holds the goal.
+Run `.agents/skills/delegate/scripts/parent.sh --issue <number> "<body>"` with the issue the conversation points at as the task's origin, or `.agents/skills/delegate/scripts/parent.sh "<title>" "<body>"` when there is none. The body holds the goal. When one `bug` or `implementation` issue is the whole split, run `.agents/skills/delegate/scripts/single.sh --issue <number> <label> --task "<task>" --check "<check>"` with that issue, or `.agents/skills/delegate/scripts/single.sh <label> "<title>" --task "<task>" --check "<check>"` when there is none, instead.

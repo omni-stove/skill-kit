@@ -1,5 +1,5 @@
 Run gh issue view <number> --json title,body,labels
 Reuse an issue when its task, check and affected files cover the whole planned item. Keep remaining work as an issue that waits on issues touching the same files.
 Show the user a table of planned and reused items with their task, type, files and waits.
-Link reused and overlapping issues in the parent's body.
-Run .agents/skills/delegate/scripts/parent.sh
+Link overlapping issues that are not reused in the parent's body.
+Run .agents/skills/delegate/scripts/parent.sh or .agents/skills/delegate/scripts/single.sh

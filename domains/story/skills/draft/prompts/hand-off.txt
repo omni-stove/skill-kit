@@ -1,0 +1,4 @@
+Reply with the hand-off alone:
+{out} written. Point out what is wrong in it, or reply y to finish.
+
+Fix {out} as each reply says and ask again, until y.

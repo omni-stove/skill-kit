@@ -1,6 +1,8 @@
 #!/bin/sh
 # Usage: scan.sh --scene|--whole|--all <story file>
-# Fixes the story file's format through format.sh --guard, then prints, under one lead,
+# Fixes the story file's format through author-format.sh at the repo root when it
+# exists, which takes the story file, fixes it in place and prints the lines it lists
+# grouped by rule. Then prints, under one lead,
 # the checks to run by the loaded rules with the lines that call for them.
 # --scene: the checks before each hand-off, the narration lines ending on のだ。 or
 # のである。, the lines attributing dialogue with a speech verb (」と彼は言った and the
@@ -10,13 +12,8 @@
 # the narration lines setting a thing against a denied alternative (ではなく, ではない。,
 # というより and the like), the narration lines describing a voice or sound (低い声,
 # 声は平らだった and the like), the narration lines with a negative sentence ending
-# (ない。, なかった。), the narration lines holding a run of four or more narration
-# sentences in a row ending on the same form (だ or である, た, い, or another verb's
-# dictionary form), and the lines format.sh finds against the format rules.
-# --whole: the checks over the whole file, with findings held for the hand-off, the
-# narration lines ending on だった with another in the same or next paragraph, and, when
-# more than one, the narration lines ending a look or voice on だった (目だった。,
-# 声だった。 and the like).
+# (ない。, なかった。), and the lines author-format.sh lists.
+# --whole: the checks over the whole file, with findings held for the hand-off.
 # --all: both, under the --whole lead.
 set -eu
 case ${1:-} in --scene|--whole|--all) ;; *) set -- ;; esac
@@ -26,7 +23,8 @@ case ${1:-} in --scene|--whole|--all) ;; *) set -- ;; esac
 mode=$1
 f=$(local_path "$2")
 [ -f "$f" ] || { echo "scan: no such file: $f" >&2; exit 1; }
-fmt=$(sh "$(dirname -- "$0")/../../format.sh" --guard "$f")
+fmt=
+[ ! -f author-format.sh ] || fmt=$(sh author-format.sh "$f")
 
 scene() {
   noda=$(grep -nE '(のだ|のである|のだった|のであった)。' "$f" | grep -vE '^[0-9]+:(「|『)' || true)
@@ -88,57 +86,6 @@ scene() {
     prompt negative
     printf '%s\n' "$neg"
   fi
-  # Dialogue, a separator or a line with no 。 ends a run, since the reader hears the
-  # ending change there; a sentence ending on a noun or anything else ends one too.
-  ending=$(awk '
-  function form(s) {
-    if (s ~ /(だ|である)$/) return "da"
-    if (s ~ /た$/) return "ta"
-    if (s ~ /い$/) return "i"
-    if (s ~ /(う|く|ぐ|す|つ|ぬ|ぶ|む|る)$/) return "u"
-    return ""
-  }
-  function flush(j) {
-    if (run >= 4) for (j = 1; j <= nl; j++) if (!seen[ln[j]]++) print ln[j] ":" line[ln[j]]
-    run = 0; nl = 0
-  }
-  { line[NR] = $0 }
-  /^(「|『)/ || !/。/ { prev = ""; flush(); next }
-  {
-    k = split($0, x, "。")
-    for (i = 1; i < k; i++) {
-      fm = form(x[i])
-      if (fm == "" || fm != prev) flush()
-      prev = fm
-      if (fm != "") { run++; if (!nl || ln[nl] != NR) ln[++nl] = NR }
-    }
-  }
-  END { flush() }' "$f")
-  if [ -n "$ending" ]; then
-    prompt ending
-    printf '%s\n' "$ending"
-  fi
-}
-
-whole() {
-  # A paragraph is a non-blank line; よう, そう, はず, みたい and の before だった end on no noun.
-  datta=$(awk '
-  { line[NR] = $0 }
-  $0 != "" { p[++m] = NR; c[m] = 0 }
-  $0 != "" && !/^(「|『)/ {
-    k = split($0, x, "。")
-    for (i = 1; i < k; i++) if (x[i] ~ /だった$/ && x[i] !~ /(よう|そう|はず|みたい|の)だった$/) c[m]++
-  }
-  END { for (i = 1; i <= m; i++) if (c[i] > 1 || c[i] && (c[i - 1] || c[i + 1])) print p[i] ":" line[p[i]] }' "$f")
-  if [ -n "$datta" ]; then
-    prompt datta
-    printf '%s\n' "$datta"
-  fi
-  look=$(grep -nE '(声|声色|口調|顔|横顔|表情|目|瞳|眼差し|視線|笑み|姿|背中)だった。' "$f" | grep -vE '^[0-9]+:(「|『)' || true)
-  if [ "$(printf '%s' "$look" | grep -c '^')" -gt 1 ]; then
-    prompt look
-    printf '%s\n' "$look"
-  fi
 }
 
 prompt lead
@@ -146,7 +93,6 @@ prompt lead
 [ "$mode" = --whole ] || prompt checks
 [ "$mode" = --scene ] || prompt checks-local
 [ "$mode" = --whole ] || scene
-[ "$mode" = --scene ] || whole
 if [ "$mode" != --whole ] && [ -n "$fmt" ]; then
   prompt format
   printf '%s\n' "$fmt"

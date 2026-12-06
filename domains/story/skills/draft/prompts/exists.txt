@@ -1,1 +1,1 @@
-The output file exists. Ask "Overwrite it with the draft?" and wait for the response; go on only on yes.
+{out} exists. Ask "Overwrite it?"; on yes run {neon} --new "{file}" with a 10-minute timeout.

@@ -1,7 +1,0 @@
-Write every Scene of the plot file in one pass by the loaded rules: the plot file leads,
-open another file only for a fact {report} lacks, and deliver its Intent through
-events alone.
-
-Note and mark places by the loaded rules.
-
-Save the draft to {out}, then run {gaps} "{file}" "{out}" "{report}"

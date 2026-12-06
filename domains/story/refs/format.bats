@@ -144,21 +144,6 @@ setup() {
   [[ "$output" != *"3:"* ]]
 }
 
-@test "format.sh --guard leaves notation alone and lists only markdown and shared dialogue" {
-  printf '彼は……止まった｜。\n\n◆◆◆\n\n部屋は3つ—。\n**太字**\n「行く」と言った。\n# 見出し\n' > "$f"
-  run sh "$FORMAT" --guard "$f"
-  [ "$status" -eq 0 ]
-  [ "$(sed -n 1p "$f")" = "　彼は……止まった｜。" ]
-  [ "$(sed -n 2p "$f")" = "" ]
-  [ "$(sed -n 3p "$f")" = "◆◆◆" ]
-  [ "$(sed -n 5p "$f")" = "　部屋は3つ――。" ]
-  [ "$(sed -n 6p "$f")" = "　太字" ]
-  [[ "$output" == *"7:「行く」と言った。"* ]]
-  [[ "$output" == *"見出し"* ]]
-  [[ "$output" != *"部屋は"* ]]
-  [[ "$output" != *"◆"* ]]
-}
-
 @test "format.sh fails on a missing file" {
   run sh "$FORMAT" "$BATS_TEST_TMPDIR/missing.txt"
   [ "$status" -eq 1 ]

@@ -1,4 +1,0 @@
-Launch one Agent on the plot file to save to {check} the report on a plot that the loaded
-rules define, stating the limit above in its prompt with that command, the Reference lines,
-and that definition.
-Open no other file until it returns, then run {draft} "{file}" "{out}" "{check}"

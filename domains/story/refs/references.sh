@@ -1,8 +1,8 @@
 #!/bin/sh
 # Usage: references.sh <file>   (a plot file, or the story file itself)
 # Prints the path of each `- @<path>` under the plot's ## References, one per
-# line: the source's, or for a story file the plot paired with it as write and
-# draft map it: plot/<x>.md -> ../<leading number of x, else x>.txt.
+# line: the source's, or for a story file the plot paired with it as write maps
+# it: plot/<x>.md -> ../<leading number of x, else x>.txt.
 set -eu
 [ $# -eq 1 ] || { echo "usage: references.sh <file>" >&2; exit 2; }
 . "$(dirname -- "$0")/local-path.sh"

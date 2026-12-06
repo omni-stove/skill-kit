@@ -133,28 +133,6 @@ setup() {
   [[ "$output" == *'then run '*'check.sh "story/010.txt" "story/010.txt".'* ]]
 }
 
-@test "check.sh lists narration ending on the copula beside another, not across a paragraph or in dialogue" {
-  printf '　彼は頷いた。覚悟を決めた目だった。\n「嘘だった」\n　静かな夜だった。\n\n　古い真鍮だった。\n　鍵は古いようだった。\n　鍵だった。冷たい鉄だった。\n' > story/010.txt
-  run sh "$BATS_TEST_DIRNAME/check.sh" story/010.txt story/010.txt
-  [ "$status" -eq 0 ]
-  listed=$(printf '%s\n' "$output" | sed -n '/no two share a paragraph/,/Then reply/p')
-  [ "$(printf '%s\n' "$listed" | grep -cE '^[0-9]+:')" -eq 3 ]
-  [[ "$listed" == *"3:"*"5:"*"7:"* ]]
-  [[ "$listed" != *"目だった"* ]]
-  [[ "$listed" != *"ようだった"* ]]
-  [[ "$output" != *"嘘だった"* ]]
-}
-
-@test "check.sh lists the narration ending a look or voice on the copula only when there is more than one" {
-  printf '　覚悟を決めた目だった。\n　彼は頷いた。\n　乾いた声だった。\n' > story/010.txt
-  run sh "$BATS_TEST_DIRNAME/check.sh" story/010.txt story/010.txt
-  listed=$(printf '%s\n' "$output" | sed -n '/look or voice/,/Then reply/p')
-  [[ "$listed" == *"1:"*"3:"* ]]
-  printf '　覚悟を決めた目だった。\n' > story/010.txt
-  run sh "$BATS_TEST_DIRNAME/check.sh" story/010.txt story/010.txt
-  [[ "$output" != *"look or voice"* ]]
-}
-
 @test "check.sh lists negative narration sentences, not dialogue or thoughts" {
   printf '　返事はなかった。\n「知らない。帰れ」\n　廊下には誰もいない。\n『来ない。』\n' > story/010.txt
   run sh "$BATS_TEST_DIRNAME/check.sh" story/010.txt story/010.txt
@@ -164,15 +142,6 @@ setup() {
   [[ "$output" == *"3:"*"誰もいない。"* ]]
   [[ "$output" != *"知らない"* ]]
   [[ "$output" != *"来ない"* ]]
-}
-
-@test "check.sh lists the lines of four or more narration sentences in a row on the same ending, broken by dialogue or another ending" {
-  printf '　女は顔を上げる。男が迫っている。\n　女は身をすくめる。男は飛んでいく。\n　空は晴れていた。風が吹いた。\n　彼は笑った。\n「行く。来る。見る。帰る」\n　犬が吠える。猫が逃げる。\n「待て」\n　鳥が鳴く。虫が跳ねる。\n' > story/010.txt
-  run sh "$BATS_TEST_DIRNAME/check.sh" story/010.txt story/010.txt
-  [ "$status" -eq 0 ]
-  listed=$(printf '%s\n' "$output" | sed -n '/on the same form/,/^- /p' | grep -E '^[0-9]+:')
-  [ "$(printf '%s\n' "$listed" | grep -c '^')" -eq 2 ]
-  [[ "$listed" == *"1:"*"2:"* ]]
 }
 
 @test "check.sh lists narration set against a denied alternative, apart from negatives and not dialogue" {
@@ -246,13 +215,19 @@ setup() {
   [ "$status" -eq 1 ]
 }
 
-@test "check.sh fixes the format and lists the lines that break a format rule" {
+@test "check.sh leaves the format alone without author-format.sh" {
+  printf '彼は頷いた。\n「行く」と言った。\n' > story/010.txt
+  run sh "$BATS_TEST_DIRNAME/check.sh" story/010.txt story/010.txt
+  [ "$status" -eq 0 ]
+  [ "$(head -1 story/010.txt)" = "彼は頷いた。" ]
+  [[ "$output" != *"listed under"* ]]
+}
+
+@test "check.sh fixes the format by author-format.sh and lists its lines" {
+  cp "$BATS_TEST_DIRNAME/../author-format.example.sh" author-format.sh
   printf '彼は頷いた。\n「終わり。」\n「行く」と言った。\n　部屋は3つ……。\n' > story/010.txt
   run sh "$BATS_TEST_DIRNAME/check.sh" story/010.txt story/010.txt
   [ "$status" -eq 0 ]
-  [ "$(printf '%s\n' "$output" | grep -c '^- ')" -eq 10 ]
-  [ "$(head -2 story/010.txt)" = "$(printf '　彼は頷いた。\n「終わり」\n')" ]
-  [[ "$output" == *"3:「行く」と言った。"* ]]
-  [[ "$output" != *"部屋は3つ"* ]]
-  [ "$(sed -n 4p story/010.txt)" = "　部屋は3つ……。" ]
+  [ "$(cat story/010.txt)" = "$(printf '　彼は頷いた。\n「終わり」\n「行く」と言った。\n　部屋は3つ――。')" ]
+  [[ "$output" == *"listed under"*"dialogue sharing its line:"*"3:「行く」と言った。"*"arabic numeral:"*"4:　部屋は3つ――。"* ]]
 }

@@ -45,11 +45,11 @@ reply() {
 
 @test "write.sh prints the checks over the reply with its flagged lines, then the hand-off" {
   reply '　彼は知っていたのだ。
-　静かな夜だった。冷たい風だった。'
+　返事はなかった。'
   GEMINI_API_KEY=k run sh "$WRITE" story/plot/010-arrival.md
   [ "$status" -eq 0 ]
   [ "$(printf '%s\n' "$output" | grep -c '^Read the whole output file')" -eq 1 ]
-  [[ "$output" == *"Hold for the hand-off"*"Cut whole each narration sentence"*"Where the same wording appears twice"*"1:"*"知っていたのだ。"*"2:"*"夜だった。"*"fixed by the loaded rules"* ]]
+  [[ "$output" == *"Hold for the hand-off"*"Cut whole each narration sentence"*"Where the same wording appears twice"*"1:"*"知っていたのだ。"*"2:"*"返事はなかった。"*"fixed by the loaded rules"* ]]
 }
 
 @test "write.sh takes the model from WRITE_GEMINI_MODEL" {

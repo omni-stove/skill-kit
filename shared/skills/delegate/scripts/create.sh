@@ -11,12 +11,12 @@
 # added once they close. With ISSUE_WORKER=off every bug and implementation is filed that way, so
 # no worker starts it and it is done on this machine. A manual issue is for the user, not the
 # worker, so it is always labeled, and is blocked by the parent's open leftover issue alone; the
-# parent takes only one, filed after that. The leftover issue, titled 残り作業, collects as comments what the
+# parent takes only one open one, filed after that. The leftover issue, titled 残り作業, collects as comments what the
 # other children leave unimplemented; it is unlabeled and blocked by every child but the manual one.
 # An open one the parent already has gets the blockers it lacks instead. Under a parent with
 # no such child none is filed, and the manual issue waits on nothing.
 # Every issue it creates takes the parent's assignees. reuse makes an existing issue a child as it
-# stands, so the leftover issue waits on it too.
+# stands, so the leftover issue waits on it too; it refuses one that is another issue's child.
 set -euo pipefail
 
 usage() { echo "usage: create.sh --parent <number> [--after <number>[,<number>...]] <bug|implementation> <title> --task <text> --check <text> | create.sh --parent <number> manual <title> --task <text> --check <text> | create.sh --parent <number> leftover | create.sh --parent <number> reuse <number>" >&2; exit 2; }
@@ -56,8 +56,20 @@ create() {
 if [ "${1:-}" = reuse ]; then
   [ $# -eq 2 ] && [[ "$2" =~ ^[0-9]+$ ]] && [ -z "$after" ] || usage
   url="$("${GH_CMD:-gh}" issue view "$2" --json url --jq .url)"
+  # The parent endpoint answers 404 for an issue with none.
+  current="$("${GH_CMD:-gh}" api "repos/{owner}/{repo}/issues/$2/parent" --jq .number 2>/dev/null || true)"
+  if [ -n "$current" ] && [ "$current" != "$parent" ]; then
+    echo "create.sh: #$2 is already a child of #${current} and cannot be reused under #${parent}; make the issues that need it wait on it with --after $2 instead" >&2
+    exit 1
+  fi
+  if [ -z "$current" ]; then
+    if ! id="$(issue_id "$2")" ||
+      ! "${GH_CMD:-gh}" api --method POST "repos/{owner}/{repo}/issues/${parent}/sub_issues" -F "sub_issue_id=${id}" >/dev/null; then
+      echo "create.sh: could not link #$2 as a sub-issue of #${parent}" >&2
+      exit 1
+    fi
+  fi
   echo "$url"
-  link "$url"
   exit 0
 fi
 
@@ -105,8 +117,8 @@ case "$type" in bug|implementation|manual) ;; *) usage ;; esac
 
 if [ "$type" = manual ]; then
   [ -z "$after" ] || usage
-  children="$("${GH_CMD:-gh}" api "repos/{owner}/{repo}/issues/${parent}/sub_issues" --paginate --jq '.[] | "\(.number)\t\([.labels[].name] | join(","))\t\(.state == "open" and .title == "残り作業")"')"
-  existing="$(printf '%s\n' "$children" | awk -F '\t' '$2 ~ /(^|,)manual(,|$)/ { print $1; exit }')"
+  children="$("${GH_CMD:-gh}" api "repos/{owner}/{repo}/issues/${parent}/sub_issues" --paginate --jq '.[] | "\(.number)\t\([.labels[].name] | join(","))\t\(.state == "open" and .title == "残り作業")\t\(.state)"')"
+  existing="$(printf '%s\n' "$children" | awk -F '\t' '$2 ~ /(^|,)manual(,|$)/ && $4 == "open" { print $1; exit }')"
   [ -z "$existing" ] || { echo "create.sh: #${parent} already has manual issue #${existing}; add these steps to it with gh issue edit ${existing} instead" >&2; exit 1; }
   after="$(printf '%s\n' "$children" | awk -F '\t' '$3 == "true" { print $1; exit }')"
   [ -n "$after" ] || [ -z "$children" ] || { echo "create.sh: #${parent} has no open 残り作業 issue for the manual issue to wait on — run create.sh --parent ${parent} leftover, then rerun" >&2; exit 1; }

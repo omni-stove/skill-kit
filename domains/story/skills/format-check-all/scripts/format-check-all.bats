@@ -52,3 +52,16 @@ setup() {
   run sh "$FILES"
   [ "$status" -eq 2 ]
 }
+
+@test "refs.sh prints author-rules.md after the format rules only when it exists" {
+  mkdir .agents
+  ln -s "$BATS_TEST_DIRNAME/../../../refs" .agents/refs
+  run sh "$BATS_TEST_DIRNAME/../refs.sh"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"Format Rules"* ]]
+  [[ "$output" != *"# Author Rules"* ]]
+  echo mine > author-rules.md
+  run sh "$BATS_TEST_DIRNAME/../refs.sh"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"Format Rules"*"# Author Rules"*"mine" ]]
+}

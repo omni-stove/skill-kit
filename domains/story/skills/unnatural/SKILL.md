@@ -3,10 +3,12 @@ name: unnatural
 description: Detect unnatural Japanese at the lexical and syntactic levels in a fiction file or directory.
 ---
 
+Run `.agents/skills/unnatural/refs.sh`
+
 The user provides a file path or a directory path:
 
 - **File path**: check only that single file, inline (no Agent dispatch).
-- **Directory path**: glob all `.txt` files (sorted naturally) and launch parallel Agent tools for **ALL** matched files, passing each agent its file path and the check items.
+- **Directory path**: glob all `.txt` files (sorted naturally) and launch parallel Agent tools for **ALL** matched files, passing each agent its file path, the scope and check items below, and the loaded rules.
 
 **Scope: narration only.** Skip everything inside 「」 (dialogue) entirely — do not flag, do not suggest fixes, do not even read it as part of the check target.
 
@@ -35,6 +37,7 @@ Out of scope:
 - Typos and paragraph-level tense consistency
 - Synonymous repetition / near-duplicate expressions
 - Mechanical notation rules detectable by textlint
+- What the loaded rules call for or allow
 - Intentional stylistic choices in narration (体言止め, inversion, varying sentence length, narrator's idiosyncrasy, deliberate stylistic deviation)
 - **Personification, metaphor, and other figures of speech (擬人法・比喩・修辞)** — never treat an inanimate/abstract subject + active verb, or a figurative collocation, as an error. These are intentional by default. When tempted to flag a 主述のねじれ or コロケーション違反, first ask "is this a deliberate figure of speech?" — only report when the figure genuinely fails to parse (true contradiction), not merely because it is non-literal.
 

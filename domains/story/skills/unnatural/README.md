@@ -3,8 +3,8 @@
 ```mermaid
 flowchart TD
   input{file or directory?}
-  input -- "file" --> one[check the file's narration]
-  input -- "directory" --> many[check every file's<br/>narration in parallel]
+  input -- "file" --> one[check the file's narration,<br/>leaving what author-rules.md<br/>at the repo root allows]
+  input -- "directory" --> many[check every file's<br/>narration the same way<br/>in parallel]
   one --> found
   many --> found{issues found?}
   found -- "no" --> none[/no issues/]

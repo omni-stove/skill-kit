@@ -1,5 +1,6 @@
 #!/bin/sh
 # Usage: format.sh <story file>
+# Runs author-format.sh at the repo root in its place when it exists. Otherwise:
 # Fixes in place, noting the count on stderr: indentation — one full-width space
 # opens each narration line; lines opening with 「, 『, （, 【, 〖, 〔, ［, 〈 or 《 and
 # the * separator get none; …… becomes ――; — and ─ become ―; a ― run of odd
@@ -20,6 +21,7 @@ set -eu
 set -- "$(local_path "$1")"
 f=$1
 [ -f "$f" ] || { echo "format: no such file: $f" >&2; exit 1; }
+[ ! -f author-format.sh ] || exec sh author-format.sh "$f"
 tmp=$(mktemp)
 trap 'rm -f "$tmp"' EXIT
 awk '

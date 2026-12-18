@@ -236,7 +236,6 @@ fi
 for f in package.json pnpm-lock.yaml yarn.lock package-lock.json bun.lockb pyproject.toml uv.lock Pipfile requirements.txt go.mod Cargo.toml Gemfile; do
 	[ -e "$f" ] && echo "manifest	$f"
 done
-# Each pin becomes a [tools] line at its major; the first pin of a tool wins.
 tools=
 tool() {
 	major=$(printf '%s' "$2" | sed -E 's/^[^0-9]*//; s/[^0-9].*$//')

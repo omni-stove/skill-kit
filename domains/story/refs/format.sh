@@ -14,7 +14,6 @@
 # A leading header of Memo:, Lead:, Source: and Subhead: lines, with the blank
 # lines among and after them, is skipped.
 # Same-speaker dialogue runs and the use of 『』 stay with the reader.
-# Patterns use alternation, never a multibyte bracket, so any locale works.
 set -eu
 [ $# -eq 1 ] || { echo "usage: format.sh <story file>" >&2; exit 2; }
 . "$(dirname -- "$0")/local-path.sh"
@@ -24,6 +23,7 @@ f=$1
 [ ! -f author-format.sh ] || exec sh author-format.sh "$f"
 tmp=$(mktemp)
 trap 'rm -f "$tmp"' EXIT
+# Patterns use alternation, never a multibyte bracket, so any locale works.
 awk '
 BEGIN { hdr = 1 }
 hdr && /^(Memo|Lead|Source|Subhead): / { line[++m] = $0; next }

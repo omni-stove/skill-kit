@@ -3,15 +3,13 @@
 # Draws docs/design/maps/<slug>.json as docs/design/maps/<slug>.svg: the top view, the front
 # view from -z, the side view from +x and a 3D view from above -x -z, each piece coloured by
 # kind, each spawn by its team, with the height metrics, in the colours and legend labels of
-# docs/design/map-style.json, kept by map-style.sh. The top view puts each beat's id where it
-# covers the least of the spawns, slope arrows, objective names, other beat names and
-# pieces other than floor, nearest its pieces, with a line to them when it lies off them, and
-# draws each objective with its defending team; each id's beat name is listed under the legend. Every note is the tooltip of its
-# beat, piece, objective or spawn, and the backdrop lines sit under the legend. Prints the SVG
-# path as a data line, and for a campaign layout a target line of its target minutes and fights
-# and a route line of the length in meters through the centres of its sections' pieces, in the
-# order of its beats, else of its pieces, and the seconds that takes at the run speed metric,
-# each - where the layout lacks it.
+# docs/design/map-style.json, kept by map-style.sh. The top view names each beat by its id and
+# draws each objective with its defending team; the legend is followed by each id's beat name
+# and the backdrop lines. Every note is the tooltip of its beat, piece, objective or spawn.
+# Prints the SVG path as a data line, and for a campaign layout a target line of its target
+# minutes and fights and a route line of the length in meters through the centres of its
+# sections' pieces, in the order of its beats, else of its pieces, and the seconds that takes
+# at the run speed metric, each - where the layout lacks it.
 set -eu
 [ $# -eq 1 ] || { echo "usage: map-view.sh <slug>" >&2; exit 2; }
 command -v jq >/dev/null || { echo "view: jq not found — install jq, then rerun." >&2; exit 1; }

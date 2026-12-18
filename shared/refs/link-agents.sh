@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # Link each untracked path under the repo's .agents into a worktree and exclude it, so the
-# worktree has the kit while no commit takes it. The worktree checks out only the tracked rest;
-# git reads no .gitignore that is a link, so the exclude stands in for the kit's .gitignore files.
+# worktree has the kit while no commit takes it.
 # usage: link-agents.sh <worktree>   (run from the main checkout)
 set -euo pipefail
 
@@ -14,5 +13,6 @@ git -C "$root" ls-files --others --directory -z -- .agents | while IFS= read -r 
   p="${p%/}"
   [ "$(basename -- "$p")" != .gitignore ] || continue
   [ -e "$dir/$p" ] || [ -L "$dir/$p" ] || { mkdir -p "$(dirname -- "$dir/$p")"; ln -s "$root/$p" "$dir/$p"; }
+  # git reads no .gitignore that is a link, so the exclude stands in for the kit's .gitignore files.
   git -C "$dir" check-ignore -q "$p" || echo "/$p" >> "$common/info/exclude"
 done

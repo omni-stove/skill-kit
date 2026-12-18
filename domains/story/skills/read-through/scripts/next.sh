@@ -18,7 +18,6 @@ record="out/read-through/$key.impressions.md"
 last="out/read-through/$key.last"
 mkdir -p out/read-through
 touch "$state"
-# fresh run: discard the previous run's impressions
 [ -s "$state" ] || : > "$record"
 next=$(find "$dir" -maxdepth 1 -type f -name '*.txt' ! -name 'synopsis*' ! -name '.*' | sort -V |
   while IFS= read -r f; do

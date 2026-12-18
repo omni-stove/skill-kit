@@ -2,8 +2,8 @@
 # Usage: generate.sh <aspect ratio> <output .png>   (the prompt on stdin)
 # Sends the prompt to Gemini when GEMINI_API_KEY is set, else to OpenAI when OPENAI_API_KEY is;
 # IMAGE_PROVIDER=gemini|openai picks one when both are. The model is IMAGE_GEMINI_MODEL (default
-# gemini-nano-banana-2.1, through the Interactions API) or IMAGE_OPENAI_MODEL (default
-# gpt-image-2.5-sunburst, through the Image API; the aspect ratio becomes the nearest of its sizes).
+# gemini-nano-banana-2.1) or IMAGE_OPENAI_MODEL (default gpt-image-2.5-sunburst; the aspect
+# ratio becomes the nearest of its sizes).
 # Saves the last image returned at the output path, or at <stem>-2.png, -3.png... when that path
 # is taken. Prints where it saved and what the reader does next.
 set -eu

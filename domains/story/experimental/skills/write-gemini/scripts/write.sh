@@ -1,8 +1,8 @@
 #!/bin/sh
 # Usage: write.sh <plot file>
 # Sends the plot file's text alone to the Gemini model named by WRITE_GEMINI_MODEL
-# (default gemini-4-neon; GEMINI_API_KEY, thinking high) through the Interactions API, and writes
-# the reply to the output write would use with .gemini before .txt: plot/<x>.md ->
+# (default gemini-4-neon; GEMINI_API_KEY, thinking high) and writes the reply
+# to the output write would use with .gemini before .txt: plot/<x>.md ->
 # ../<leading number of x, else x>.gemini.txt; plot.md -> index.gemini.txt beside it;
 # another .md -> <stem>.gemini.txt beside it. Then prints the guards and author-rules.md
 # (when it exists) for the caller to fix the reply by, the checks

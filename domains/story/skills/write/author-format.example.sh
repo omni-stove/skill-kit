@@ -15,7 +15,6 @@
 # A leading header of Memo:, Lead:, Source: and Subhead: lines, with the blank
 # lines among and after them, is skipped.
 # Same-speaker dialogue runs and the use of 『』 stay with the reader.
-# Patterns use alternation, never a multibyte bracket, so any locale works.
 
 # Never call the kit's format.sh from here: it runs this script in its place, so the two
 # would call each other without end.
@@ -27,6 +26,7 @@ tmp=$(mktemp)
 trap 'rm -f "$tmp"' EXIT
 # The check after this script follows author-rules.md, not this script: to keep a notation
 # the lines below change (…… for one), delete its line here and write the notation there too.
+# Patterns use alternation, never a multibyte bracket, so any locale works.
 awk '
 BEGIN { hdr = 1 }
 hdr && /^(Memo|Lead|Source|Subhead): / { line[++m] = $0; next }

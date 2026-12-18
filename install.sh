@@ -8,7 +8,6 @@ REPO="${SKILL_KIT_REPO:-https://github.com/$REPO_SLUG.git}"
 KIT_HOME="${SKILL_KIT_HOME:-$HOME/.skill-kit}"
 BIN_DIR="${SKILL_KIT_BIN:-$HOME/.local/bin}"
 
-# --- clone / update -----------------------------------------------------------
 if [ -d "$KIT_HOME/.git" ]; then
 	echo "skill-kit: updating existing checkout at $KIT_HOME"
 	git -C "$KIT_HOME" pull --ff-only

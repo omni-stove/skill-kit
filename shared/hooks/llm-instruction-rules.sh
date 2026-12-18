@@ -14,11 +14,6 @@ path="$(printf '%s' "$input" | jq -r '.tool_input.file_path // .tool_input.path 
 
 base="$(basename "$path")"
 
-# Match LLM-facing instruction files:
-#   SKILL.md / AGENTS.md / CLAUDE.md (any dir)
-#   anything under .claude/commands/ or .agents/skills/
-#   workflow defs under .claude/workflows/
-#   a skill's prompts/ (what its scripts print for the LLM), in the kit's own tree too
 case "$base:$path" in
   SKILL.md:*|AGENTS.md:*|CLAUDE.md:*) match=1 ;;
   *:*/.claude/commands/*|*:*/.agents/skills/*|*:*/.claude/workflows/*) match=1 ;;

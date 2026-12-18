@@ -137,34 +137,38 @@ setup() {
   printf '　返事はなかった。\n「知らない。帰れ」\n　廊下には誰もいない。\n『来ない。』\n' > story/010.txt
   run sh "$BATS_TEST_DIRNAME/check.sh" story/010.txt story/010.txt
   [ "$status" -eq 0 ]
-  [ "$(printf '%s\n' "$output" | grep -c '^- ')" -eq 9 ]
+  [ "$(printf '%s\n' "$output" | grep -c '^- ')" -eq 7 ]
   [[ "$output" == *"1:"*"返事はなかった。"* ]]
   [[ "$output" == *"3:"*"誰もいない。"* ]]
   [[ "$output" != *"知らない"* ]]
   [[ "$output" != *"来ない"* ]]
 }
 
-@test "check.sh lists narration set against a denied alternative, apart from negatives and not dialogue" {
+@test "check.sh lists narration set against a denied alternative with the negatives, not dialogue" {
   printf '　離さないのではなく、離せないのだ。\n　落ちたのは尾根からではなかった。\n　怒鳴るというより、押し出すようだった。\n　棚田でも餅でもなく、社を見に来た。\n　任されたのとは違う。\n　道を教えていたわけではないだろう。\n「敵ではなく味方だ」\n　臼をどかすまでもなく、わかった。\n　残念がるでもなく繰り返した。\n　返事はなかった。\n' > story/010.txt
   run sh "$BATS_TEST_DIRNAME/check.sh" story/010.txt story/010.txt
   [ "$status" -eq 0 ]
-  listed=$(printf '%s\n' "$output" | sed -n '/denies or discounts/,/negative narration sentence/p')
-  [ "$(printf '%s\n' "$listed" | grep -cE '^[0-9]+:')" -eq 6 ]
-  [[ "$listed" == *"1:"*"2:"*"3:"*"4:"*"5:"*"6:"* ]]
+  listed=$(printf '%s\n' "$output" | sed -n '/^denial:/,/^$/p')
+  [ "$(printf '%s\n' "$listed" | grep -cE '^[0-9]+:')" -eq 7 ]
+  [[ "$listed" == *"1:"*"2:"*"3:"*"4:"*"5:"*"6:"*"10:"*"返事はなかった。"* ]]
   [[ "$listed" != *"味方だ"* ]]
   [[ "$listed" != *"臼を"* ]]
   [[ "$listed" != *"残念がる"* ]]
-  [[ "$listed" != *"返事は"* ]]
-  negatives=$(printf '%s\n' "$output" | sed -n '/negative narration sentence/,$p')
-  [[ "$negatives" == *"10:"*"返事はなかった。"* ]]
-  [[ "$negatives" != *"尾根"* ]]
+}
+
+@test "check.sh lists narration with a stock detail of a place, not dialogue" {
+  printf '　空調の低い唸りが続いている。\n　リノリウムの床が光る。\n「空調を切れ」\n　遠くで犬が吠えた。\n　彼は頷いた。\n' > story/010.txt
+  run sh "$BATS_TEST_DIRNAME/check.sh" story/010.txt story/010.txt
+  [ "$status" -eq 0 ]
+  listed=$(printf '%s\n' "$output" | sed -n '/^detail of the setting:/,/^$/p' | grep -E '^[0-9]+:')
+  [ "$listed" = "$(printf '1:　空調の低い唸りが続いている。\n2:　リノリウムの床が光る。\n4:　遠くで犬が吠えた。')" ]
 }
 
 @test "check.sh lists narration describing a voice or sound, not dialogue or lookalike words" {
   printf '　しゃがれた声が続いた。\n　金具が小さな音を立てた。\n　声は平らだった。\n　声が尖った。\n　怒っているのだと、声の低さでわかった。\n「低い声で言え」\n　笑い声が上がった。\n　銃声は続いた。\n　また声がした。\n　彼は頷いた。\n' > story/010.txt
   run sh "$BATS_TEST_DIRNAME/check.sh" story/010.txt story/010.txt
   [ "$status" -eq 0 ]
-  listed=$(printf '%s\n' "$output" | sed -n '/how a voice or sound sounds/,/^- /p')
+  listed=$(printf '%s\n' "$output" | sed -n '/^how a voice or sound sounds:/,/^$/p')
   [ "$(printf '%s\n' "$listed" | grep -cE '^[0-9]+:')" -eq 5 ]
   [[ "$listed" == *"1:"*"2:"*"3:"*"4:"*"5:"* ]]
   [[ "$listed" != *"低い声で言え"* ]]
@@ -177,7 +181,7 @@ setup() {
   printf '　彼は知っていたのだ。\n　それが答えだったのである。\n「行くのだ。急げ」\n『そうなのだ。』\n　彼は頷いた。\n' > story/010.txt
   run sh "$BATS_TEST_DIRNAME/check.sh" story/010.txt story/010.txt
   [ "$status" -eq 0 ]
-  listed=$(printf '%s\n' "$output" | sed -n '/のだ or のである/,/Then reply/p')
+  listed=$(printf '%s\n' "$output" | sed -n '/^のだ or のである ending:/,/^$/p')
   [ "$(printf '%s\n' "$listed" | grep -cE '^[0-9]+:')" -eq 2 ]
   [[ "$listed" == *"1:"*"2:"* ]]
   [[ "$listed" != *"急げ"* ]]
@@ -188,7 +192,7 @@ setup() {
   printf '「聴くべきよ」と彼女は迷いのない声で言った。\n「それで」と私は続けた。\n　「歌」という言葉を思い出した。\n「行く」\n　彼は頷いた。\n' > story/010.txt
   run sh "$BATS_TEST_DIRNAME/check.sh" story/010.txt story/010.txt
   [ "$status" -eq 0 ]
-  listed=$(printf '%s\n' "$output" | sed -n '/attributes dialogue with a speech verb/,/for what it is listed under/p')
+  listed=$(printf '%s\n' "$output" | sed -n '/^speech verb:/,/^$/p')
   [ "$(printf '%s\n' "$listed" | grep -cE '^[0-9]+:')" -eq 2 ]
   [[ "$listed" == *"1:"*"2:"* ]]
   [[ "$listed" != *"という言葉"* ]]
@@ -198,13 +202,13 @@ setup() {
   printf '　途方もなく微細な糸だった。\n　それが、この星系の、最初で最後の返信である。\n　それが、私と妻の、最後の触れ合いになることを、私はまだ知らなかった。\n　私は測りかけの古い節の結び目を置き、アイアの後に続いて、経糸のように伸びる織り道を進んだ。\n　私は激しい自己嫌悪に襲われた。\n「完璧な、歌だ、なあ、おい」\n　彼は頷いた。\n' > story/010.txt
   run sh "$BATS_TEST_DIRNAME/check.sh" story/010.txt story/010.txt
   [ "$status" -eq 0 ]
-  intensifier=$(printf '%s\n' "$output" | sed -n '/each intensifier/,/each comma/p')
+  intensifier=$(printf '%s\n' "$output" | sed -n '/^intensifier:/,/^$/p')
   [ "$(printf '%s\n' "$intensifier" | grep -cE '^[0-9]+:')" -eq 1 ]
   [[ "$intensifier" == *"1:"*"途方もなく"* ]]
-  comma=$(printf '%s\n' "$output" | sed -n '/each comma/,/each named feeling/p')
+  comma=$(printf '%s\n' "$output" | sed -n '/^comma:/,/^$/p')
   [ "$(printf '%s\n' "$comma" | grep -cE '^[0-9]+:')" -eq 2 ]
   [[ "$comma" == *"2:"*"3:"* ]]
-  feeling=$(printf '%s\n' "$output" | sed -n '/each named feeling/,/^- /p')
+  feeling=$(printf '%s\n' "$output" | sed -n '/^named feeling:/,/^$/p')
   [ "$(printf '%s\n' "$feeling" | grep -cE '^[0-9]+:')" -eq 1 ]
   [[ "$feeling" == *"5:"*"自己嫌悪"* ]]
   [[ "$output" != *"完璧な、歌だ"* ]]
@@ -220,7 +224,7 @@ setup() {
   run sh "$BATS_TEST_DIRNAME/check.sh" story/010.txt story/010.txt
   [ "$status" -eq 0 ]
   [ "$(head -1 story/010.txt)" = "彼は頷いた。" ]
-  [[ "$output" != *"listed under"* ]]
+  [[ "$output" != *"dialogue sharing its line"* ]]
 }
 
 @test "check.sh fixes the format by author-format.sh and lists its lines" {

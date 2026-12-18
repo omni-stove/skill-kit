@@ -6,7 +6,7 @@
 # ../<leading number of x, else x>.gemini.txt; plot.md -> index.gemini.txt beside it;
 # another .md -> <stem>.gemini.txt beside it. Then prints the guards and author-rules.md
 # (when it exists) for the caller to fix the reply by, the checks
-# guard-scan's scan.sh --all gives for that file, and the hand-off to reply with.
+# guard-scan's scan.sh gives for that file, and the hand-off to reply with.
 set -eu
 [ $# -eq 1 ] || { echo "usage: write.sh <plot file>" >&2; exit 2; }
 . "$(dirname -- "$0")/../../../../refs/local-path.sh"
@@ -45,5 +45,5 @@ text=$(printf '%s' "$res" | jq -r '[.steps[]? | select(.type == "model_output") 
 printf '%s\n' "$text" > "$out"
 printf '%s\n\n' "$sys"
 prompt wrote model="$model" out="$out" src="$f"
-sh "$(dirname -- "$0")/../../../../refs/guard-scan/scripts/scan.sh" --all "$out"
+sh "$(dirname -- "$0")/../../../../refs/guard-scan/scripts/scan.sh" "$out"
 prompt written model="$model" out="$out"

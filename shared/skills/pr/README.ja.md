@@ -8,7 +8,7 @@ flowchart TD
   branch --> commit
   regen --> commit[変更をコミット]
   commit --> push[最新のベースを<br/>マージしてプッシュ]
-  push --> pr{PRがある?}
+  push --> pr{開いているPRがある?}
   pr -- "ない" --> open["PRを作る: 目的、<br/>実装方針、確認方法、<br/>見て欲しいポイント"]
   open --> url[/"PRのURL +<br/>変更内容を1行で"/]
   pr -- "ある" --> url

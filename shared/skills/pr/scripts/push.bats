@@ -1,6 +1,6 @@
 #!/usr/bin/env bats
 # push.sh — merge the base, push through push-with-merge, then open.sh or the report by whether
-# a PR exists.
+# an open PR exists.
 
 bats_require_minimum_version 1.5.0
 
@@ -11,11 +11,10 @@ setup() {
   mkdir -p "$repo/.agents/refs" "$repo/bin"
   ln -s "$KIT/shared/refs/push-with-merge.sh" "$repo/.agents/refs/push-with-merge.sh"
   CALLS="$BATS_TEST_TMPDIR/calls"
-  VIEW="$BATS_TEST_TMPDIR/view"
-  BASE="$BATS_TEST_TMPDIR/base"
+  PR="$BATS_TEST_TMPDIR/pr" # the PR gh finds for the branch, as JSON; empty = none (exit 1)
   BEHIND="$BATS_TEST_TMPDIR/behind"
   CONFLICT="$BATS_TEST_TMPDIR/conflict"
-  : > "$CALLS"; : > "$VIEW"; : > "$BASE"
+  : > "$CALLS"; : > "$PR"
   cat > "$repo/bin/git" <<STUB
 #!/usr/bin/env bash
 echo "git \$*" >> "$CALLS"
@@ -30,10 +29,9 @@ STUB
   cat > "$repo/bin/gh" <<STUB
 #!/usr/bin/env bash
 echo "gh \$*" >> "$CALLS"
-case "\$*" in
-  *baseRefName*) [ -s "$BASE" ] || exit 1; cat "$BASE" ;;
-  *) [ -s "$VIEW" ] || exit 1; cat "$VIEW" ;;
-esac
+[ -s "$PR" ] || exit 1
+while [ "\$1" != -q ]; do shift; done
+jq -r "\$2" "$PR"
 STUB
   chmod +x "$repo/bin/git" "$repo/bin/gh"
   PATH="$repo/bin:$PATH"
@@ -48,7 +46,7 @@ STUB
 }
 
 @test "reports the PR the push updated" {
-  echo https://github.com/o/r/pull/1 > "$VIEW"
+  echo '{"state":"OPEN","url":"https://github.com/o/r/pull/1","baseRefName":"main"}' > "$PR"
   run --separate-stderr "$SCRIPT"
   [ "$status" -eq 0 ]
   [[ "$stderr" == *"updated https://github.com/o/r/pull/1"* ]]
@@ -71,11 +69,21 @@ STUB
 }
 
 @test "takes the base from the open PR over the argument" {
-  echo release > "$BASE"
+  echo '{"state":"OPEN","url":"https://github.com/o/r/pull/1","baseRefName":"release"}' > "$PR"
   touch "$BEHIND"
   run --separate-stderr "$SCRIPT" develop
   [ "$status" -eq 0 ]
   grep -q '^git merge --no-edit origin/release$' "$CALLS"
+}
+
+@test "a merged PR of the same branch name counts as no PR" {
+  echo '{"state":"MERGED","url":"https://github.com/o/r/pull/1","baseRefName":"release"}' > "$PR"
+  touch "$BEHIND"
+  run --separate-stderr "$SCRIPT" develop
+  [ "$status" -eq 0 ]
+  grep -q '^git merge --no-edit origin/develop$' "$CALLS"
+  [[ "$stderr" == *"open.sh"* ]]
+  [[ "$stderr" != *"pull/1"* ]]
 }
 
 @test "stops with 3 and does not push on a conflict with the base" {

@@ -20,7 +20,6 @@ state="out/digest-through/$key.state"
 record="out/digest-through/$key.md"
 mkdir -p out/digest-through
 touch "$state"
-# fresh run: discard the previous run's digests
 [ -s "$state" ] || : > "$record"
 next=$(find "$dir" -maxdepth 1 -type f -name '*.txt' ! -name 'synopsis*' ! -name '.*' | sort -V |
   while IFS= read -r f; do

@@ -1,5 +1,6 @@
 #!/bin/sh
 # Usage: format.sh <story file>
+# Runs author-format.sh at the repo root in its place when it exists. Otherwise:
 # Fixes in place, noting the count on stderr: indentation — one full-width space
 # opens each narration line; lines opening with 「, 『, （, 【, 〖, 〔, ［, 〈 or 《 and
 # the * separator get none; …… becomes ――; — and ─ become ―; a ― run of odd
@@ -13,15 +14,16 @@
 # A leading header of Memo:, Lead:, Source: and Subhead: lines, with the blank
 # lines among and after them, is skipped.
 # Same-speaker dialogue runs and the use of 『』 stay with the reader.
-# Patterns use alternation, never a multibyte bracket, so any locale works.
 set -eu
 [ $# -eq 1 ] || { echo "usage: format.sh <story file>" >&2; exit 2; }
 . "$(dirname -- "$0")/local-path.sh"
 set -- "$(local_path "$1")"
 f=$1
 [ -f "$f" ] || { echo "format: no such file: $f" >&2; exit 1; }
+[ ! -f author-format.sh ] || exec sh author-format.sh "$f"
 tmp=$(mktemp)
 trap 'rm -f "$tmp"' EXIT
+# Patterns use alternation, never a multibyte bracket, so any locale works.
 awk '
 BEGIN { hdr = 1 }
 hdr && /^(Memo|Lead|Source|Subhead): / { line[++m] = $0; next }

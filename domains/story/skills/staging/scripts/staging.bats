@@ -1,5 +1,5 @@
 #!/usr/bin/env bats
-# fix.sh — the fix rules; save.sh — the record and the fix step.
+# refs.sh — the rules; fix.sh — the fix rules; save.sh — the record and the fix step.
 
 setup() {
   DIR="$BATS_TEST_DIRNAME"
@@ -27,4 +27,18 @@ setup() {
   [ "$(cat "${lines[0]}")" = "report" ]
   [[ "$output" == *"/fix.sh"* ]]
   [[ "$output" != *"{fix}"* ]]
+}
+
+@test "refs.sh prints author-rules.md after the narration guard only when it exists" {
+  printf '　空調が唸る。\n' > story/1.txt
+  mkdir .agents
+  ln -s "$DIR/../../../refs" .agents/refs
+  run sh "$DIR/../refs.sh" story/1.txt
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"Narration Guards"* ]]
+  [[ "$output" != *"# Author Rules"* ]]
+  echo mine > author-rules.md
+  run sh "$DIR/../refs.sh" story/1.txt
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"Narration Guards"*"# Author Rules"*"mine"*"1:　空調が唸る。"* ]]
 }

@@ -1,8 +1,8 @@
 #!/bin/sh
 # Usage: neon.sh [--new] <plot file>
 # Sends the plot to the Gemini model named by DRAFT_GEMINI_MODEL (default gemini-4-neon;
-# GEMINI_API_KEY, thinking high) through the Interactions API with no writing rules, and
-# appends the reply to the draft. --new starts the draft afresh; without it the request
+# GEMINI_API_KEY, thinking high) with no writing rules, and appends the
+# reply to the draft. --new starts the draft afresh; without it the request
 # carries the record of the story so far, which must be saved. Then prints the lines the
 # reply took and the step to record the story so far.
 set -eu

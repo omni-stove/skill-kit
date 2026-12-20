@@ -1,10 +1,7 @@
 #!/usr/bin/env bash
-# PreToolUse hook for Claude Code and Codex: deny reading a kit skill's script (a .sh under
-# an entry of .agents/skills/, .agents/refs/ or .claude/skills/ that skill-kit sync linked), so the model runs it as the skill says
-# instead of opening it first. A Read counts, and so does any tool call whose
-# tool_input.command (a string, or an argv array, either maybe wrapped in sh -c) has a segment
-# that starts with a file viewer naming such a script — whatever the shell tool is called. Anything else passes
-# through with no output.
+# PreToolUse hook for Claude Code and Codex: deny reading a kit skill's script, by
+# Read or by a shell command, so the model runs it as the skill says instead of opening it
+# first. Anything else passes through with no output.
 set -euo pipefail
 
 input="$(cat)"

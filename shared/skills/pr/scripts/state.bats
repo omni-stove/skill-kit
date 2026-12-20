@@ -31,7 +31,7 @@ STUB
   run --separate-stderr "$SCRIPT"
   [ "$status" -eq 0 ]
   [ "$output" = "ON_BASE" ]
-  [[ "$stderr" == *"git switch -c <new-branch> origin/main"* ]]
+  [[ "$stderr" == *"branch.sh <new-branch> main"* ]]
   grep -q 'git fetch origin main' "$CALLS"
   ! grep -q 'gh pr view' "$CALLS" || false
 }
@@ -66,7 +66,7 @@ STUB
   printf 'MERGED\thttps://github.com/o/r/pull/1\n' > "$VIEW"
   run --separate-stderr "$SCRIPT"
   [ "$output" = "MERGED	https://github.com/o/r/pull/1" ]
-  [[ "$stderr" == *"git switch -c <new-branch> origin/main"* ]]
+  [[ "$stderr" == *"branch.sh <new-branch> main"* ]]
   grep -q 'git fetch origin main' "$CALLS"
 }
 

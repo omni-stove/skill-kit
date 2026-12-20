@@ -69,3 +69,16 @@ setup() {
   run sh "$BUNDLE"
   [ "$status" -eq 2 ]
 }
+
+@test "refs.sh prints author-rules.md after the narration guard only when it exists" {
+  mkdir .agents
+  ln -s "$BATS_TEST_DIRNAME/../../../refs" .agents/refs
+  run sh "$BATS_TEST_DIRNAME/../refs.sh"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"Narration Guards"* ]]
+  [[ "$output" != *"# Author Rules"* ]]
+  echo mine > author-rules.md
+  run sh "$BATS_TEST_DIRNAME/../refs.sh"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"Narration Guards"*"# Author Rules"*"mine" ]]
+}

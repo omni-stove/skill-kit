@@ -20,7 +20,6 @@ trees="$(git worktree list --porcelain | sed -n '1s/^worktree //p')-fix-prs"
 
 named="$(printf '%s\n' "$@" | jq -Rsc 'split("\n") | map(select(. != "") | tonumber)')"
 
-# The open, non-draft PRs, only the named ones when numbers are given
 checked='select(.isDraft | not) | select($named == [] or (.number | IN($named[])))'
 read -r -d '' jq_expr <<'JQ' || true
 [ (if .mergeable == "CONFLICTING" then "conflict" else empty end),

@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# Print the synced domain's flow (the mermaid block under "## Flow" in the kit's
-# domains/<domain>/README.md), then one line per installed skill as <name><TAB><description>,
-# read from .agents/skills/*/SKILL.md, then what to do with them.
+# Print the synced domain's flow, then one line per installed skill but guide as
+# <name><TAB><description>, then what to do with them.
 set -euo pipefail
 . "$(dirname -- "$0")/../../../refs/prompt.sh"
 

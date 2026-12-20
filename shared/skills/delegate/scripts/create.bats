@@ -1,5 +1,5 @@
 #!/usr/bin/env bats
-# delegate scripts — argument checks, the label on creation or the blockers, the one manual issue per parent, the parent link and assignees, reused issues, and a lone issue.
+# delegate scripts — argument checks, the label on creation or the blockers, the one open manual issue per parent, the parent link and assignees, reused issues, and a lone issue.
 
 bats_require_minimum_version 1.5.0
 
@@ -25,6 +25,8 @@ case "\$1 \$2" in
       *dependencies*) ;;
       *) echo 4 ;;
     esac ;;
+  "api --method") if [ -n "\${LINK_FAIL:-}" ] && [[ "\$*" == *sub_issues* ]]; then exit 1; fi ;;
+  "api repos/{owner}/{repo}/issues/6/parent") if [ -n "\${PARENT_OF:-}" ]; then echo "\$PARENT_OF"; else exit 1; fi ;;
   "api repos/{owner}/{repo}/issues/7") echo 123 ;;
   "api repos/{owner}/{repo}/issues/5") echo 125 ;;
   "api repos/{owner}/{repo}/issues/6") echo 126 ;;
@@ -33,6 +35,7 @@ case "\$1 \$2" in
   "api repos/{owner}/{repo}/issues/8/sub_issues") echo '[{"number":5,"title":"a","state":"open","labels":[],"html_url":"u5"},{"number":6,"title":"b","state":"open","labels":[],"html_url":"u6"},{"number":9,"title":"m","state":"open","labels":[{"name":"manual"}],"html_url":"u9"}]' | jq -r "\${@: -1}" ;;
   "api repos/{owner}/{repo}/issues/2/sub_issues") echo '[{"number":5,"title":"a","state":"open","labels":[],"html_url":"u5"},{"number":6,"title":"残り作業","state":"closed","labels":[],"html_url":"u6"}]' | jq -r "\${@: -1}" ;;
   "api repos/{owner}/{repo}/issues/1/sub_issues") echo '[{"number":5,"title":"a","state":"open","labels":[],"html_url":"u5"},{"number":6,"title":"b","state":"open","labels":[],"html_url":"u6"},{"number":9,"title":"残り作業","state":"open","labels":[],"html_url":"https://github.com/o/r/issues/9"}]' | jq -r "\${@: -1}" ;;
+  "api repos/{owner}/{repo}/issues/11/sub_issues") echo '[{"number":5,"title":"old steps","state":"closed","labels":[{"name":"manual"}],"html_url":"u5"},{"number":6,"title":"b","state":"open","labels":[],"html_url":"u6"},{"number":9,"title":"残り作業","state":"open","labels":[],"html_url":"https://github.com/o/r/issues/9"}]' | jq -r "\${@: -1}" ;;
   "api repos/{owner}/{repo}/issues/3/sub_issues") echo '[{"number":7,"title":"child","labels":[{"name":"implementation"}],"type":null,"html_url":"u7"},{"number":9,"title":"next","labels":[],"type":{"name":"Bug"},"html_url":"u9"},{"number":10,"title":"key","labels":[{"name":"manual"}],"type":null,"html_url":"u10"}]' | jq -r "\${@: -1}" ;;
   "api repos/{owner}/{repo}/issues/9/dependencies/blocked_by") echo '#7 #8' ;;
   "api repos/{owner}/{repo}/issues/10/dependencies/blocked_by") echo '#7' ;;
@@ -125,6 +128,13 @@ STUB
   [ "$status" -eq 1 ]
   [[ "$stderr" == *"#10"* ]]
   ! grep -q 'issue create' "$CALLS" || false
+}
+
+@test "create.sh files a manual issue when the parent's earlier manual issue is closed" {
+  run "$CREATE" --parent 11 manual "Title" --task T --check C
+  [ "$status" -eq 0 ]
+  grep -q -- '--label manual' "$CALLS"
+  grep -q 'issues/7/dependencies/blocked_by -F issue_id=129' "$CALLS"
 }
 
 @test "parent.sh creates an unlabeled parent and prints its number" {
@@ -254,4 +264,22 @@ STUB
   ! grep -q -- '--label' "$CALLS" || false
   grep -q 'PATCH repos/{owner}/{repo}/issues/7 -f type=Bug' "$CALLS"
   [[ "$stderr" == *"done on this machine"* ]]
+}
+
+@test "create.sh reuse refuses an issue that is another issue's child, or that it cannot link" {
+  PARENT_OF=4 run --separate-stderr "$CREATE" --parent 3 reuse 6
+  [ "$status" -eq 1 ]
+  [[ "$stderr" == *"#4"* ]]
+  [[ "$stderr" == *"--after 6"* ]]
+  ! grep -q 'POST' "$CALLS" || false
+  LINK_FAIL=1 run --separate-stderr "$CREATE" --parent 3 reuse 6
+  [ "$status" -eq 1 ]
+  [ -z "$output" ]
+}
+
+@test "create.sh reuse leaves an issue already under this parent as it is" {
+  PARENT_OF=3 run "$CREATE" --parent 3 reuse 6
+  [ "$status" -eq 0 ]
+  [ "$output" = "https://github.com/o/r/issues/6" ]
+  ! grep -q 'POST' "$CALLS" || false
 }

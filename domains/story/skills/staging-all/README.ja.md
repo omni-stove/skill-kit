@@ -3,8 +3,8 @@
 ```mermaid
 flowchart TD
   files{ファイルはいくつ?}
-  files -- "1つ" --> one[そのファイルをチェック]
-  files -- "複数" --> many[すべてのファイルを<br/>並行してチェック]
+  files -- "1つ" --> one[シーンの描写をチェックし<br/>地の文をguardでチェック<br/>リポジトリ直下のauthor-rules.mdが<br/>あればそちらを優先]
+  files -- "複数" --> many[すべてのファイルを同じように<br/>並行してチェック]
   one --> ask
   many --> ask[/"ファイルごとの指摘 +<br/>どれを直すかを聞く:<br/>すべてか上位3件"/]
   ask --> fix[選んだ指摘を直す]

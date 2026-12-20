@@ -148,3 +148,13 @@ setup() {
   run sh "$FORMAT" "$BATS_TEST_TMPDIR/missing.txt"
   [ "$status" -eq 1 ]
 }
+
+@test "format.sh leaves the file to author-format.sh when it exists" {
+  cd "$BATS_TEST_TMPDIR"
+  printf '彼は……頷いた。\n' > "$f"
+  echo 'echo "author: $1"' > author-format.sh
+  run sh "$FORMAT" "$f"
+  [ "$status" -eq 0 ]
+  [ "$output" = "author: $f" ]
+  [ "$(cat "$f")" = '彼は……頷いた。' ]
+}

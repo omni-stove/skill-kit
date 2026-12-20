@@ -44,7 +44,4 @@ if printf '%s' "$all" | LC_ALL=C grep "$(printf '\343\201')" >/dev/null; then
 else
   length="$(printf '%s' "$all" | LC_ALL=C wc -w | tr -d ' ') words"
 fi
-prompt plot out="$out" length="$length" chapters="$here/chapters.sh" \
-  skeleton="$here/../../../refs/plot-skeleton.sh"
-cat "$here/../../../refs/plot-format.txt"
-echo ---
+prompt plot out="$out" length="$length" chapters="$here/chapters.sh"

@@ -1,19 +1,20 @@
 Open no story file yourself. Launch one Agent with the lines of story files above and what
-stands between the two rules as its prompt. Once it returns, run {chapters} "{out}"
+stands below the rule as its prompt. Once it returns, run {chapters} "{out}"
 
 ---
-Read every story file whole, in the order above, with its line numbers, and no other story
-file. Read the project's character, place, item and world files the story draws on.
+Read every story file whole, in the order above, with its line numbers, and open no other file.
 
 Save {out}/.chapters.tsv, one line per chapter in order, tab-separated:
 <story file>	<first line>	<last line>	<chapter title>
 Divide the story where it divides itself; you judge where it does not. Keep each chapter within
 one story file, and put every line of the files in a chapter.
 
-{skeleton} {out}/plot.md --body <text> --intent <text> --length "{length}" --references <text>
-Leave out the options that stay empty. Give one plot for the whole story in your own words:
-a `### <chapter number> <chapter title>` line before each chapter's paragraphs, the events in
-the story's order, and whatever a later event turns on where the story first shows it. Tell
-each only as far as the story has by then; leave open what it leaves open.
+Save {out}/plot.md in the story's language and your own words: a rough plot that a reader who
+has nothing else can follow from start to end. Open it with one line giving the length,
+{length}, and whose view the story is told from, in which person. Then, under a
+`### <chapter number> <chapter title>` line per chapter, tell in a few sentences what happens,
+what drives it and what it changes, in the story's order.
 
-Plot file rules:
+Say who a person is, or what a thing or rule is, in a phrase where it first matters, and only
+what the events turn on. Leave the lines, the gestures and the ways of speaking to the scripts.
+Tell each chapter only as far as the story has by then, and leave open what it never settles.

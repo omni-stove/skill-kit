@@ -22,8 +22,7 @@ setup() {
   [ "${lines[0]}" = "$(printf 'story/1.txt\t4')" ]
   [ "${lines[1]}" = "$(printf 'story/2.txt\t4')" ]
   [ "${lines[2]}" = "$(printf 'story/10.txt\t4')" ]
-  [[ "$output" == *'plot-skeleton.sh story/rewrite/plot.md --body <text> --intent <text> --length "90字"'* ]]
-  [[ "$output" == *"Write the plot body above the first heading"* ]]
+  [[ "$output" == *"Save story/rewrite/plot.md"*"90字, and whose view"* ]]
   [[ "$output" != *synopsis* ]]
   [[ "$output" != *"Exists"* ]]
   [ -d story/rewrite/script ]
@@ -34,7 +33,7 @@ setup() {
   run sh "$STORY" novel.txt
   [ "$status" -eq 0 ]
   [ "${lines[0]}" = "$(printf 'novel.txt\t1')" ]
-  [[ "$output" == *'rewrite/plot.md --body <text> --intent <text> --length "3 words"'* ]]
+  [[ "$output" == *"3 words, and whose view"* ]]
 }
 
 @test "story.sh asks before overwriting, and offers the missing scripts once the plot is done" {

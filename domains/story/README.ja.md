@@ -11,7 +11,8 @@ flowchart TD
   outline --> plot[plot]
   outline --> split
   finished[書き上げた作品全体] --> reverse[reverse<br/>全体のプロットと<br/>章ごとの台本に分ける]
-  reverse -- "プロットで書き、<br/>台本に合わせて直す" --> draft
+  reverse --> rewrite[reverse-write<br/>プロットで書き、<br/>台本に合わせて直す]
+  rewrite --> checks
   memo[構成案やメモ] --> split[split-plot]
   outline --> draft[draft<br/>ざっくりプロットから全体を]
   draft -- "採用" --> write
@@ -42,6 +43,7 @@ flowchart TD
 
 - [write](skills/write/README.ja.md)
 - [draft](skills/draft/README.ja.md)
+- [reverse-write](skills/reverse-write/README.ja.md)
 - [load](../../shared/skills/load/README.ja.md)
 
 ## 4. チェックと修正

@@ -1,0 +1,10 @@
+Each line above holds a chapter's draft, script file and output file. Launch one Agent per line,
+at most five at once, with the line and what stands between the two rules as its prompt.
+
+---
+Read {plot}, the draft and the script file, and open no other file. Save the whole chapter,
+revised to the script and the plot, to the output file, then run
+{check} "<output file>" "<script file>"
+Report only what you could not settle.
+---
+

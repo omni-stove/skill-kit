@@ -1,0 +1,5 @@
+Reply with the hand-off alone:
+{dir}/1.txt to {dir}/{last}.txt written. Point out what is wrong in them, or reply y to finish.
+[What the Agents could not settle, if anything]
+
+Fix the files as each reply says and ask again, until y.

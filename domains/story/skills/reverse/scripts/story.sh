@@ -7,6 +7,7 @@
 set -eu
 [ $# -eq 1 ] || { echo "usage: story.sh <story file | directory>" >&2; exit 2; }
 . "$(dirname -- "$0")/../../../refs/local-path.sh"
+. "$(dirname -- "$0")/../../../refs/text-length.sh"
 . "$(dirname -- "$0")/../../../../../shared/refs/prompt.sh"
 here=$(dirname -- "$0")
 src=$(local_path "$1")
@@ -37,11 +38,5 @@ if [ -n "$taken" ]; then
   fi
 fi
 
-# Bytes under LC_ALL=C, so any locale gives the same count; kana tells Japanese from English.
-all=$(printf '%s\n' "$list" | while IFS= read -r f; do cat "$f"; echo; done)
-if printf '%s' "$all" | LC_ALL=C grep "$(printf '\343\201')" >/dev/null; then
-  length=$(printf '%s' "$all" | LC_ALL=C sed 's/　//g' | LC_ALL=C tr -d ' \t\r\n' | LC_ALL=C tr -d '\200-\277' | wc -c | tr -d ' ')字
-else
-  length="$(printf '%s' "$all" | LC_ALL=C wc -w | tr -d ' ') words"
-fi
+length=$(printf '%s\n' "$list" | while IFS= read -r f; do cat "$f"; echo; done | text_length)
 prompt plot out="$out" length="$length" chapters="$here/chapters.sh"

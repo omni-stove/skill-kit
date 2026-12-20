@@ -1,0 +1,4 @@
+Ask whether to overwrite the files on the Exists lines or to write only the missing scripts,
+and wait for the answer. For only the missing scripts, run {chapters} "{out}" and skip the rest
+below. To overwrite, delete the files on the Exists lines and go on.
+

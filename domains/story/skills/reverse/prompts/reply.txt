@@ -1,0 +1,1 @@
+Reply with {out}/plot.md, the script files with their chapter titles, and what the Agents report.

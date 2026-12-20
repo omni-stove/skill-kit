@@ -10,6 +10,8 @@ flowchart TD
   settings[character / world / item] --> outline[outline]
   outline --> plot[plot]
   outline --> split
+  finished[書き上げた作品全体] --> reverse[reverse<br/>全体のプロットと<br/>章ごとの台本に分ける]
+  reverse -- "プロットで書き、<br/>台本に合わせて直す" --> draft
   memo[構成案やメモ] --> split[split-plot]
   outline --> draft[draft<br/>ざっくりプロットから全体を]
   draft -- "採用" --> write
@@ -33,6 +35,7 @@ flowchart TD
 - [outline](../../shared/skills/outline/README.ja.md)
 - [plot](skills/plot/README.ja.md)
 - [split-plot](skills/split-plot/README.ja.md)
+- [reverse](skills/reverse/README.ja.md)
 - [shorts-plot](skills/shorts-plot/README.ja.md)
 
 ## 3. 執筆

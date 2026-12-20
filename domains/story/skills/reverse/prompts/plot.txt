@@ -1,0 +1,19 @@
+Open no story file yourself. Launch one Agent with the lines of story files above and what
+stands between the two rules as its prompt. Once it returns, run {chapters} "{out}"
+
+---
+Read every story file whole, in the order above, with its line numbers, and no other story
+file. Read the project's character, place, item and world files the story draws on.
+
+Save {out}/.chapters.tsv, one line per chapter in order, tab-separated:
+<story file>	<first line>	<last line>	<chapter title>
+Divide the story where it divides itself; you judge where it does not. Keep each chapter within
+one story file, and put every line of the files in a chapter.
+
+{skeleton} {out}/plot.md --body <text> --intent <text> --length "{length}" --references <text>
+Leave out the options that stay empty. Give one plot for the whole story in your own words:
+a `### <chapter number> <chapter title>` line before each chapter's paragraphs, the events in
+the story's order, and whatever a later event turns on where the story first shows it. Tell
+each only as far as the story has by then; leave open what it leaves open.
+
+Plot file rules:

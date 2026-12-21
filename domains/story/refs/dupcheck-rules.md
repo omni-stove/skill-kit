@@ -53,7 +53,7 @@ After output, fix every High and Medium finding, with the whole target file read
 
 Cut a speech, perception, thought, connective, or body-reaction tag where the line keeps its meaning without it.
 
-Where deletion loses meaning, move the observation, not the vocabulary: attend to another sense, another detail of the same moment, or the POV's judgment of it. Carry every fact a later line refers back to, state only what the scene already contains, and keep the loaded format rules and guards.
+Where deletion loses meaning, move the observation, not the vocabulary: attend to another sense or detail of the same moment that the POV would single out, or to the POV's judgment of it. Carry every fact a later line refers back to, state only what the scene already contains, and keep the loaded format rules and guards.
 
 Reread each touched passage and split or merge neighbouring sentences left the same length.
 

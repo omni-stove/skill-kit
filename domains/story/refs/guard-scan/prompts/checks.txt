@@ -1,10 +1,10 @@
 Read the whole output file and fix each hit in place by the loaded rules, so the line reads as first written; you judge what is a hit. Hold for the hand-off each one you cannot decide.
 
 - Cut whole each narration sentence the rules cut, sweeping for those that look back at earlier text or restate the sentence before.
-- Check in narration each name, term, or setting fact, each detail of the setting (sight, sound, smell, light, weather), each sentence explaining what a line or act implies, and each denial.
+- Check in narration each name, term, or setting fact, each detail of the setting (sight, sound, smell, light, weather), each passage that goes point by point or could come from any narrator, each sentence explaining what a line or act implies, and each denial.
 - Rewrite, from what is known at that point, narration that draws on an answer the story gives only later.
 - In narration, restore a dropped object, subject, referent, or action where the lines before it do not supply it.
 - Where the same wording appears twice within a few lines in narration, keep one; an echo stays only when the source file names it.
-- Fix each contradiction with the source file, any report, or a setting file, and each break in continuity.
+- Fix each contradiction with the source file and each break in continuity.
 - Check each line listed below, if any, for what it is listed under.
 

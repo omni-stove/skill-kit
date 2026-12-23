@@ -1,0 +1,16 @@
+Each line above holds a chapter's story file, first line, last line, title and script file.
+Launch one Agent per line, at most five at once, with the line and what stands between the two
+rules as its prompt.
+
+---
+Read the chapter's lines of the story file, and as much before them as you need to tell who
+speaks. Write the script file: a `## ` heading per Scene with its place, time and who is
+there, and under it, one per line in the story's order:
+- `Speaker「line」`: each spoken line, word for word; the likeliest name and `?` where the speaker is open
+- `(act)`: each act, pause, entrance or exit the exchange turns on, in your own words
+- `[role]`: what each stretch of narration does in the Scene, in your own words
+
+{check} "<script file>" "<story file>" <first line> <last line>
+Report the quotes left out and the lines whose speaker is open.
+---
+

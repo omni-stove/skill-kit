@@ -10,6 +10,9 @@ flowchart TD
   settings[character / world / item] --> outline[outline]
   outline --> plot[plot]
   outline --> split
+  finished[a whole finished story] --> reverse[reverse<br/>into one plot and<br/>a script per chapter]
+  reverse --> rewrite[reverse-write<br/>written from the plot,<br/>then fixed by the scripts]
+  rewrite --> checks
   memo[an outline or memo] --> split[split-plot]
   outline --> draft[draft<br/>the whole story from a rough plot]
   draft -- "adopted" --> write
@@ -33,12 +36,14 @@ flowchart TD
 - [outline](../../shared/skills/outline/README.md)
 - [plot](skills/plot/README.md)
 - [split-plot](skills/split-plot/README.md)
+- [reverse](skills/reverse/README.md)
 - [shorts-plot](skills/shorts-plot/README.md)
 
 ## 3. Drafting
 
 - [write](skills/write/README.md)
 - [draft](skills/draft/README.md)
+- [reverse-write](skills/reverse-write/README.md)
 - [load](../../shared/skills/load/README.md)
 
 ## 4. Checking and fixing

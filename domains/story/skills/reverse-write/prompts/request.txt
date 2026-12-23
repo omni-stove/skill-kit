@@ -1,0 +1,1 @@
+Write chapter {n}, "{title}", of the story this plot outlines, and stop where that chapter ends. Reply with its text alone.

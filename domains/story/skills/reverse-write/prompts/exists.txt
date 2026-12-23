@@ -1,0 +1,2 @@
+Ask whether to write every chapter afresh or only the missing ones, and wait for the answer.
+For afresh, delete the files on the Exists lines. Then run {chapter} "{dir}" with a 10-minute timeout.

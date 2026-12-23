@@ -1,11 +1,11 @@
 #!/bin/sh
 # Usage: source.sh <file>   (a plot file, or the story file itself)
-# Prints the output file the source is written to and the step to report on the
-# source, which leads to write.sh.
+# Prints the output file the source is written to, then the step to write it from the
+# source alone, which leads to check.sh.
 # Output, from where the source sits: plot/<x>.md -> ../<leading number of x,
 # else x>.txt; plot.md -> index.txt beside it; another .md -> <stem>.txt beside
-# it; a .txt is the output itself and is revised in place.
-# Then prints a Reference line for each file references.sh gives.
+# it; a .txt is the output itself and is revised in place, after the scope and a
+# Reference line for each file references.sh gives.
 set -eu
 [ $# -eq 1 ] || { echo "usage: source.sh <file>" >&2; exit 2; }
 . "$(dirname -- "$0")/../../../refs/local-path.sh"
@@ -15,15 +15,11 @@ f=$(local_path "$1")
 dir=$(dirname -- "$f")
 stem=$(basename -- "$f")
 stem=${stem%.*}
-others="$(dirname -- "$0")/../../../refs/others.sh"
-refs() {
-  sh "$(dirname -- "$0")/../../../refs/references.sh" "$f" | sed 's/^/Reference: /'
-}
 case $f in
   *.txt)
     echo "Output: $f"
-    prompt scope others="$others" file="$f"
-    refs
+    prompt scope others="$(dirname -- "$0")/../../../refs/others.sh" file="$f"
+    sh "$(dirname -- "$0")/../../../refs/references.sh" "$f" | sed 's/^/Reference: /'
     prompt revise check="$(dirname -- "$0")/check.sh" file="$f"
     exit 0 ;;
 esac
@@ -38,6 +34,4 @@ esac
 out=${out#./}
 echo "Output: $out"
 [ ! -f "$out" ] || prompt exists
-prompt scope others="$others" file="$f"
-refs
-prompt report file="$f" write="$(dirname -- "$0")/write.sh" out="$out"
+prompt write check="$(dirname -- "$0")/check.sh" file="$f" out="$out"

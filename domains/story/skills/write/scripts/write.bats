@@ -1,6 +1,6 @@
 #!/usr/bin/env bats
 # shellcheck disable=SC2030,SC2031 # each @test runs in its own subshell, and run sets $output afresh in each
-# source.sh — deterministic resolution of the source and its output file; write.sh — the writing step, held until the report is saved; check.sh — the guards, the format fix and the checks before each hand-off.
+# source.sh — deterministic resolution of the source and its output file, and the writing step; check.sh — the guards, the format fix and the checks before each hand-off.
 
 setup() {
   SOURCE="$BATS_TEST_DIRNAME/source.sh"
@@ -53,40 +53,23 @@ setup() {
   [[ "$output" == *'others.sh --earlier "story/010.txt"'* ]]
 }
 
-@test "source.sh goes straight to the report when the output is missing" {
-  : > story/plot/arrival.md
+@test "source.sh goes straight to writing from the plot alone when the output is missing" {
+  printf '本文\n\n## References\n- @story/characters/aki.md\n' > story/plot/arrival.md
   run sh "$SOURCE" story/plot/arrival.md
   [[ "$output" != *'Ask "Overwrite it?"'* ]]
-  [[ "$output" == *'others.sh --earlier "story/plot/arrival.md"'* ]]
-  [[ "$output" == *'write.sh "story/plot/arrival.md" "story/arrival.txt" <the report file>'* ]]
-  [[ "$output" != *"Write every Scene"* ]]
+  [[ "$output" == *"Write every Scene of it in order and save them to story/arrival.txt"* ]]
+  [[ "$output" == *'check.sh "story/plot/arrival.md" "story/arrival.txt"'* ]]
+  [[ "$output" != *"Reference:"* ]]
+  [[ "$output" != *"others.sh"* ]]
 }
 
-@test "source.sh prints a Reference line for each setting file the plot references" {
+@test "source.sh prints a Reference line for each setting file the plot references when revising a story file" {
   printf '本文\n\n## Prohibited\n- @story/not-this.md\n\n## References\n- @story/characters/aki.md\n- @story/world/port.md\n' > story/plot/010-co-arrival.md
-  run sh "$SOURCE" story/plot/010-co-arrival.md
-  [[ "$output" == *$'Reference: story/characters/aki.md\nReference: story/world/port.md'* ]]
-  [[ "$output" != *"not-this"* ]]
   : > story/010.txt
   run sh "$SOURCE" story/010.txt
-  [[ "$output" == *"Reference: story/characters/aki.md"* ]]
+  [[ "$output" == *$'Reference: story/characters/aki.md\nReference: story/world/port.md'* ]]
+  [[ "$output" != *"not-this"* ]]
   [[ "$output" == *"revise it"* ]]
-}
-
-@test "write.sh prints the writing step only once the report is saved" {
-  : > story/plot/arrival.md
-  run sh "$BATS_TEST_DIRNAME/write.sh" story/plot/arrival.md story/arrival.txt report.txt
-  [ "$status" -eq 1 ]
-  [[ "$output" == *"wait for the Agent's report"* ]]
-  [[ "$output" != *"Write every Scene"* ]]
-  : > report.txt
-  run sh "$BATS_TEST_DIRNAME/write.sh" story/plot/arrival.md story/arrival.txt report.txt
-  [ "$status" -eq 1 ]
-  printf 'レポート\n' > report.txt
-  run sh "$BATS_TEST_DIRNAME/write.sh" story/plot/arrival.md story/arrival.txt report.txt
-  [ "$status" -eq 0 ]
-  [[ "$output" == *"Write every Scene of story/plot/arrival.md"*"save them to story/arrival.txt"* ]]
-  [[ "$output" == *'check.sh "story/plot/arrival.md" "story/arrival.txt" "report.txt"'* ]]
 }
 
 @test "source.sh says to read and ask when the output exists" {
@@ -124,11 +107,10 @@ setup() {
 @test "check.sh hands off with a rerun on the same arguments" {
   printf '　彼は頷いた。\n' > story/010.txt
   : > story/plot/arrival.md
-  : > report.txt
-  run sh "$BATS_TEST_DIRNAME/check.sh" story/plot/arrival.md story/010.txt report.txt
+  run sh "$BATS_TEST_DIRNAME/check.sh" story/plot/arrival.md story/010.txt
   [ "$status" -eq 0 ]
   [[ "$output" == *"[Output file] complete. Reply y to finish"* ]]
-  [[ "$output" == *'then run '*'check.sh "story/plot/arrival.md" "story/010.txt" "report.txt".'* ]]
+  [[ "$output" == *'then run '*'check.sh "story/plot/arrival.md" "story/010.txt".'* ]]
   run sh "$BATS_TEST_DIRNAME/check.sh" story/010.txt story/010.txt
   [[ "$output" == *'then run '*'check.sh "story/010.txt" "story/010.txt".'* ]]
 }

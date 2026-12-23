@@ -6,13 +6,14 @@ setup() {
   CLI="$BATS_TEST_DIRNAME/skill-kit"
   REPO_ROOT="$(cd "$BATS_TEST_DIRNAME/.." && pwd)"
 
-  # Fixture mini-kit deployed via SKILL_KIT_HOME: shared + four domains.
+  # Fixture mini-kit deployed via SKILL_KIT_HOME: shared + five domains.
   kit="$BATS_TEST_TMPDIR/kit"
   mkdir -p "$kit/bin" "$kit/shared/skills/common" "$kit/shared/refs" "$kit/shared/hooks"
   mkdir -p "$kit/domains/game/skills/gfoo" "$kit/domains/game/refs"
   mkdir -p "$kit/domains/story/skills/sfoo" "$kit/domains/story/refs"
   mkdir -p "$kit/domains/code/skills/cfoo" "$kit/domains/code/refs"
   mkdir -p "$kit/domains/music/skills/mfoo"
+  mkdir -p "$kit/domains/3d"
   # bin marker so self-detect logic in the real CLI stays satisfiable if ever exercised.
   cp "$CLI" "$kit/bin/skill-kit"
   echo common > "$kit/shared/skills/common/SKILL.md"
@@ -89,6 +90,14 @@ make_git_kit() {
   [ -L .agents/skills/common ] && [ -L .agents/skills/mfoo ]
   [ ! -e .agents/skills/cfoo ] && [ ! -e .agents/skills/gfoo ] && [ ! -e .agents/skills/sfoo ]
   [ "$(cat .agents/refs/domain)" = "music" ]
+}
+
+@test "3d sync deploys shared alone while the domain has no skills of its own" {
+  SKILL_KIT_HOME="$kit" run "$CLI" 3d sync
+  [ "$status" -eq 0 ]
+  [ -L .agents/skills/common ]
+  [ ! -e .agents/skills/gfoo ] && [ ! -e .agents/skills/mfoo ]
+  [ "$(cat .agents/refs/domain)" = "3d" ]
 }
 
 @test "sync records the domain marker as a real, tracked file" {

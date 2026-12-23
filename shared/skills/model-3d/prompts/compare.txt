@@ -1,0 +1,5 @@
+While `off` lines remain, change what causes the largest ones in {dir}/build.py, the top view's last, and run `{self}/render.sh {name}` again. outline.png shows them for front, left, back, right and top in order, red sticking out and blue falling short. Where the views contradict each other, follow the front and leave the line.
+
+Once the outline fits, add the parts, details and colors, as geometry where they change the silhouette and as Principled BSDF materials elsewhere. Judge them in 0.png, 30.png and 60.png, the reference above and the model below, and run the command again, until a round no longer improves the model.
+
+Then give the user {dir}/{name}.blend, {dir}/{name}.glb and {dir}/{name}.fbx with the comparisons, say what still differs, and revise as they say.

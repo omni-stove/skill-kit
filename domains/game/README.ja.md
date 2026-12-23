@@ -69,6 +69,12 @@ flowchart TD
 - [playtest](skills/playtest/README.ja.md)
 - [profile](skills/profile/README.ja.md)
 
+## 3Dモデル
+
+- [turnaround](../../shared/skills/turnaround/README.ja.md)
+- [model-3d](../../shared/skills/model-3d/README.ja.md)
+- [vrm](../../shared/skills/vrm/README.ja.md)
+
 ## 設定
 
 物語のあるゲームなら、[character](../../shared/skills/character/README.ja.md)、

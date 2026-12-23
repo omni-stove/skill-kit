@@ -18,7 +18,7 @@ setup() {
   rm .agents/refs/mise-rules.md
   run "$INIT"
   [ "$status" -eq 1 ]
-  [[ "$output" == *"skill-kit {game|story|code|music} sync"* ]]
+  [[ "$output" == *"skill-kit {game|story|code|music|3d} sync"* ]]
   echo rules > .agents/refs/mise-rules.md
   rm .agents/refs/domain
   run "$INIT"

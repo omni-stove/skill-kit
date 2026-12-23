@@ -7,6 +7,7 @@ skills in `shared/skills/`.
 - **[story](domains/story/README.md)** — writing fiction, in any language.
 - **[code](domains/code/README.md)** — working in a software repo, in any language.
 - **[music](domains/music/README.md)** — producing music: checking an exported mix against references.
+- **[3d](domains/3d/README.md)** — making 3D models: a turntable reference, then the model in Blender.
 
 [日本語](README.ja.md)
 
@@ -23,7 +24,7 @@ You need `git`, `curl` and [mise](https://mise.jdx.dev).
 2. In the target git repo, sync a domain.
 
    ```sh
-   skill-kit code sync     # or game / story / music
+   skill-kit code sync     # or game / story / music / 3d
    ```
 
 3. Run the `init` skill. In a game repo, also run the `setup` skill.

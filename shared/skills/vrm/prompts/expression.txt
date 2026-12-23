@@ -1,0 +1,1 @@
+Redraw the attached face with this expression, clear enough to read at a glance: {expression}. Change only the brows, eyes, cheeks and mouth. Keep the head's position, size and angle, the hair, colors, drawing style, light and background exactly as they are. No text. {note}

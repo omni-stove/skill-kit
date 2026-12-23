@@ -1,0 +1,1 @@
+Tell the user what is missing first. Without OPENAI_API_KEY, stop there; without FAL_KEY or ffmpeg, go on as far as the views.

@@ -1,0 +1,8 @@
+A model sheet: one subject drawn six times on one canvas, in three columns and two rows, the same subject in the same frozen pose each time, only the camera going around it.
+
+The subject: {subject}
+
+Top row, left to right: straight from the front; exactly from its own left side, its front pointing to the left edge of the picture; exactly from behind.
+Bottom row, left to right: exactly from its own right side, its front pointing to the right edge of the picture; from straight above, its front pointing to the bottom edge of the picture; {sixth}.
+
+Shape, proportions, colors, materials and every detail agree between the six, and the first four stand at the same height. Each is seen whole through a long lens with little perspective, in even light, with wide empty space around it, touching neither its neighbors nor the edge. The background is one flat color over the whole canvas, without cast shadows, floor, lines, frames or text.

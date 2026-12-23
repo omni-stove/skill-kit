@@ -1,0 +1,3 @@
+When the license line is not CC0, confirm with the user that they may modify the base and use it in their game, and stop when they may not.
+
+Run `{self}/faces.sh {name}` with a 30-minute timeout.

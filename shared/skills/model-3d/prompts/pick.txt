@@ -1,0 +1,1 @@
+Ask the user which model to build, then run `{self}/start.sh <name>`.

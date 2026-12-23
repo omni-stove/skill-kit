@@ -1,0 +1,5 @@
+Look at the views and the sheet, and open a frame in full wherever a part's depth is unclear. The frames are 30 degrees apart, from the front toward the subject's own left; where one disagrees with a view, follow the view.
+
+Write {build}, a Blender Python script that adds only the model to an empty scene: front toward -Y, up +Z, real size in meters, the center of its bottom at the origin, each separate or moving part its own named object with its pivot where it turns. When it already exists, change it as the user asks.
+
+Start with the big volumes alone, one simple shape for each, then run `{self}/render.sh {name}` with a 10-minute timeout.

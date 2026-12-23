@@ -1,0 +1,5 @@
+Ask the user for the author's name and what others may do with the file.
+
+Look at the views and faces, read {self}/toolkit.py, and write {dir}/avatar.py, which turns the base into the character through bpy and the `avatar` it is given, with the user's answers on `avatar.meta`. When it already exists, change it as the user asks, without asking for those again.
+
+Start with the body's proportions alone, then run `{self}/render.sh {name}` with a 10-minute timeout.

@@ -1,0 +1,1 @@
+Look at the view, and run `{self}/start.sh {name} <female|male>` with the body closer to it.

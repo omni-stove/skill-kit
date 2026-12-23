@@ -1,0 +1,1 @@
+Turntable shot of a motionless subject. The camera circles a quarter turn around it, from its {from} to its {to}, moving to the camera's right at constant speed, height and distance. The subject is frozen like a statue and stays centered at the same size. Plain unchanging background, even light, one continuous take.

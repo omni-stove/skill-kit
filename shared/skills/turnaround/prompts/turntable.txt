@@ -1,0 +1,1 @@
+Look at the sheet: 30 degrees a frame, from the front toward the subject's own left. Where the subject moves, changes shape or turns the wrong way, ask the user whether to make that quarter again for about $0.12, and when they agree, run `{self}/turntable.sh {name} <front-left|left-back|back-right|right-front>...`. Then give the user {video}.

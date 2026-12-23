@@ -1,0 +1,9 @@
+Work on {dir}/avatar.py in this order, running `{self}/render.sh {name}` again after each round, until a round no longer improves it. The reference is above and the avatar below; in outline.png, front, left, back, right and top in order, red sticks out and blue falls short.
+
+- The proportions, by the `off` lines on the bare parts of the body, and `avatar.arms_down` by the arms in 0.png.
+- The face, hair and clothes in 0.png and faces.png. Reshape and recolor what the base has where it comes close, and replace the rest.
+- The expressions in faces.png. Mix the base's keys first, and shape a key of your own where no mix reaches the reference.
+- The joints, skin showing through cloth, and cloth cutting into the body in poses.png.
+- The triangles, materials and bones, to the project's budget.
+
+Then give the user {dir}/{name}.vrm with the comparisons, say what still differs, and revise as they say.

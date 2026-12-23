@@ -1,0 +1,3 @@
+Look at the numbered sheet. A view counts when it is whole, apart from the others and seen from its own side: the left view's front points to the left edge of the picture, the right view's to the right edge.
+
+When the front or more than two views fail, pipe a changed prompt to `{self}/sheet.sh {name} {shape} {last}`, at most twice. Otherwise run `{self}/split.sh {name} front=<number> left=<number> back=<number> right=<number> top=<number> {last}=<number>` without the views that fail, joining the shapes of one view with +.

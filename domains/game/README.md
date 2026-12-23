@@ -70,6 +70,12 @@ flowchart TD
 - [playtest](skills/playtest/README.md)
 - [profile](skills/profile/README.md)
 
+## 3D models
+
+- [turnaround](../../shared/skills/turnaround/README.md)
+- [model-3d](../../shared/skills/model-3d/README.md)
+- [vrm](../../shared/skills/vrm/README.md)
+
 ## Settings
 
 For a game with a story, [character](../../shared/skills/character/README.md),

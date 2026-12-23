@@ -1,0 +1,1 @@
+When the user accepts the avatar, copy {dir}/{name}.vrm into {to}/. When this {engine} project lacks {importer}, tell the user to install it.

@@ -1,0 +1,1 @@
+When the user accepts the model, copy the one of {dir}/{name}.glb and {dir}/{name}.fbx that this project's {engine} imports into {to}/.

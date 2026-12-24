@@ -1,4 +1,4 @@
 Read {file} and open no other file. Write every Scene of it in order and save them to {out}:
-deliver its Intent through events alone, keep each line under ## Highlights word for word,
-and give each Scene its share of the length under ## Length, which covers the whole plot.
+deliver its Intent through events alone, and keep each line under ## Highlights word for word.
+Aim for about the ## Length over the whole text; longer is fine.
 Then run {check} "{file}" "{out}"

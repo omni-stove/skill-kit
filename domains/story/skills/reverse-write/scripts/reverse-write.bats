@@ -103,7 +103,7 @@ reply() {
   reply 'x'
   run sh "$CHAPTER" story/rewrite
   [ "$status" -eq 0 ]
-  [[ "$(jq -r .input request.json)" != *"Make it about"* ]]
+  [[ "$(jq -r .input request.json)" != *"Aim for about"* ]]
 }
 
 @test "chapter.sh saves nothing from a reply cut short or without text, or without the key" {

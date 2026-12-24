@@ -1,1 +1,1 @@
-Make it about {length}.
+Aim for about {length}; longer is fine.

@@ -77,8 +77,6 @@ Before `judge` or `judge-full`, give the contest's rules in the conversation.
 
 - [translate](skills/translate/README.md)
 - [translate-check](skills/translate-check/README.md)
-- [tachie](../../shared/skills/tachie/README.md)
-- [background](../../shared/skills/background/README.md)
 - [bgm](../../shared/skills/bgm/README.md)
 
 ## 8. Experimental

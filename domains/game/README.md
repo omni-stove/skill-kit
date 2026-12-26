@@ -80,10 +80,8 @@ flowchart TD
 
 For a game with a story, [character](../../shared/skills/character/README.md),
 [world](../../shared/skills/world/README.md), [item](../../shared/skills/item/README.md) and
-[outline](../../shared/skills/outline/README.md) work here too, and
-[tachie](../../shared/skills/tachie/README.md) and [background](../../shared/skills/background/README.md)
-build image-generation prompts from those settings, and [bgm](../../shared/skills/bgm/README.md) a Suno prompt
-for a map's or a scene's music.
+[outline](../../shared/skills/outline/README.md) work here too.
+[bgm](../../shared/skills/bgm/README.md) builds a Suno prompt for a map's or a scene's music.
 
 ## Reading material
 

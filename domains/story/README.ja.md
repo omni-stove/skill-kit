@@ -77,8 +77,6 @@ flowchart TD
 
 - [translate](skills/translate/README.ja.md)
 - [translate-check](skills/translate-check/README.ja.md)
-- [tachie](../../shared/skills/tachie/README.ja.md)
-- [background](../../shared/skills/background/README.ja.md)
 - [bgm](../../shared/skills/bgm/README.ja.md)
 
 ## 8. 実験中

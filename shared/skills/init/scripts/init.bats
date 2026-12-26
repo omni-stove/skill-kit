@@ -246,81 +246,14 @@ JSON
   [[ "$output" != *"AGENTS.md"* ]]
 }
 
-@test "creates .claude/settings.json registering the hook, and keeps it after" {
-  mkdir -p .claude/hooks && : > .claude/hooks/llm-instruction-rules.sh
-  run "$INIT"
-  [[ "$output" == *"created	.claude/settings.json"* ]]
-  [ "$(jq -r '.hooks.PreToolUse[0].matcher' .claude/settings.json)" = "Write|Edit" ]
-  [ "$(jq -r '.hooks.PreToolUse[0].hooks[0].command' .claude/settings.json)" = '"$CLAUDE_PROJECT_DIR/.claude/hooks/llm-instruction-rules.sh"' ]
-  run "$INIT"
-  [[ "$output" == *"kept	.claude/settings.json"* ]]
-}
-
-@test "adds the hook to an existing settings.json without touching the rest" {
-  mkdir -p .claude/hooks && : > .claude/hooks/llm-instruction-rules.sh
-  echo '{"permissions":{"allow":["Bash(ls)"]},"hooks":{"PreToolUse":[{"matcher":"Read","hooks":[]}]}}' > .claude/settings.json
-  run "$INIT"
-  [[ "$output" == *"updated	.claude/settings.json"* ]]
-  [ "$(jq -r '.permissions.allow[0]' .claude/settings.json)" = "Bash(ls)" ]
-  [ "$(jq -r '.hooks.PreToolUse | length' .claude/settings.json)" -eq 2 ]
-  [ "$(jq -r '.hooks.PreToolUse[0].matcher' .claude/settings.json)" = "Read" ]
-  [[ "$(jq -r '.hooks.PreToolUse[1].hooks[0].command' .claude/settings.json)" == *llm-instruction-rules.sh* ]]
-}
-
-@test "prints the entry to add when settings.json cannot be merged" {
-  mkdir -p .claude/hooks && : > .claude/hooks/llm-instruction-rules.sh
-  echo 'not json' > .claude/settings.json
+@test "never registers hooks, so one the repo unregistered stays out" {
+  mkdir -p .claude/hooks .agents/hooks
+  : > .claude/hooks/run-skill-scripts.sh && : > .agents/hooks/run-skill-scripts.sh
+  echo '{"hooks":{}}' > .claude/settings.json
   run "$INIT"
   [ "$status" -eq 0 ]
-  [[ "$output" == *"todo	.claude/settings.json"* ]]
-  [[ "$output" == *'"matcher": "Write|Edit"'* ]]
-  [ "$(cat .claude/settings.json)" = "not json" ]
-}
-
-@test "registers the run-skill-scripts hook beside the rules hook" {
-  mkdir -p .claude/hooks && : > .claude/hooks/llm-instruction-rules.sh && : > .claude/hooks/run-skill-scripts.sh
-  run "$INIT"
-  [ "$(jq -r '.hooks.PreToolUse | length' .claude/settings.json)" -eq 2 ]
-  [ "$(jq -r '.hooks.PreToolUse[1].matcher' .claude/settings.json)" = "Read|Bash" ]
-  [ "$(jq -r '.hooks.PreToolUse[1].hooks[0].command' .claude/settings.json)" = '"$CLAUDE_PROJECT_DIR/.claude/hooks/run-skill-scripts.sh"' ]
-  run "$INIT"
-  [[ "$output" == *"kept	.claude/settings.json — the run-skill-scripts hook"* ]]
-  [ "$(jq -r '.hooks.PreToolUse | length' .claude/settings.json)" -eq 2 ]
-}
-
-@test "registers the run-skill-scripts hook for Codex in .codex/hooks.json, and keeps it after" {
-  mkdir -p .agents/hooks && : > .agents/hooks/run-skill-scripts.sh
-  run "$INIT"
-  [[ "$output" == *"created	.codex/hooks.json"* ]]
-  [ "$(jq -r '.hooks.PreToolUse[0].matcher' .codex/hooks.json)" = "null" ]
-  [ "$(jq -r '.hooks.PreToolUse[0].hooks[0].command' .codex/hooks.json)" = "sh -c 'exec \"\$(git rev-parse --show-toplevel)/.agents/hooks/run-skill-scripts.sh\"'" ]
-  run "$INIT"
-  [[ "$output" == *"kept	.codex/hooks.json"* ]]
-  [ "$(jq -r '.hooks.PreToolUse | length' .codex/hooks.json)" -eq 1 ]
-}
-
-@test "the Codex hook command runs the hook from a subdirectory" {
-  mkdir -p .agents/hooks sub
-  printf '#!/bin/sh\necho ran\n' > .agents/hooks/run-skill-scripts.sh && chmod +x .agents/hooks/run-skill-scripts.sh
-  "$INIT" >/dev/null
-  cmd=$(jq -r '.hooks.PreToolUse[0].hooks[0].command' .codex/hooks.json)
-  run sh -c "cd sub && $cmd"
-  [ "$output" = "ran" ]
-}
-
-@test "adds the Codex hook to an existing .codex/hooks.json without touching the rest" {
-  mkdir -p .agents/hooks .codex && : > .agents/hooks/run-skill-scripts.sh
-  echo '{"hooks":{"Stop":[{"hooks":[]}],"PreToolUse":[{"matcher":"x","hooks":[]}]}}' > .codex/hooks.json
-  run "$INIT"
-  [[ "$output" == *"updated	.codex/hooks.json"* ]]
-  [ "$(jq -r '.hooks.Stop | length' .codex/hooks.json)" -eq 1 ]
-  [ "$(jq -r '.hooks.PreToolUse | length' .codex/hooks.json)" -eq 2 ]
-  [ "$(jq -r '.hooks.PreToolUse[0].matcher' .codex/hooks.json)" = "x" ]
-}
-
-@test "leaves settings.json alone when the hook is not deployed" {
-  run "$INIT"
-  [ ! -e .claude/settings.json ]
+  [ "$(cat .claude/settings.json)" = '{"hooks":{}}' ]
+  [ ! -e .codex/hooks.json ]
 }
 
 @test "warns about a symlinked or ignored kit file" {

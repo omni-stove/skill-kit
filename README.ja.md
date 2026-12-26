@@ -36,6 +36,11 @@
 キットのリンクがある場所（例: `.claude/skills/<name>/`）に
 同じ名前の実ファイルを置く。syncはそれに触れない。
 
+## 1つのリポジトリでだけhookを変える
+
+最初のsyncが、キットのhookを `.claude/settings.json` と `.codex/hooks.json` に登録する。
+変更や削除はそこで行う。以後のsyncとupdateはどちらのファイルにも触れない。
+
 ## 実験中のスキル
 
 試している途中のスキルは `domains/<domain>/experimental/skills/<name>/` に置く。

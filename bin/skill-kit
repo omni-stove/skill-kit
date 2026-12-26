@@ -90,6 +90,45 @@ $name
 	printf '%s\n' "$ignored" >"$dst_root/.gitignore"
 }
 
+# register_hook <file> <script name> <entry>
+# Add one PreToolUse entry to a hook settings file, unless the file already names the script.
+register_hook() {
+	file=$1
+	if [ ! -e "$file" ]; then
+		mkdir -p "$(dirname "$file")"
+		printf '{\n  "hooks": {\n    "PreToolUse": [\n      %s\n    ]\n  }\n}\n' "$3" >"$file"
+		echo "skill-kit: created $file with the $2 hook"
+		return
+	fi
+	grep -qF "$2" "$file" && return
+	tmp=$(mktemp)
+	if jq --argjson e "$3" '.hooks.PreToolUse = ((.hooks.PreToolUse // []) + [$e])' "$file" >"$tmp" 2>/dev/null && [ -s "$tmp" ]; then
+		cat "$tmp" >"$file"
+		echo "skill-kit: added the $2 hook to $file"
+	else
+		echo "skill-kit: could not edit $file — add under hooks.PreToolUse: $3"
+	fi
+	rm -f "$tmp"
+}
+
+# Claude Code and Codex fire only the hooks registered in their settings files.
+register_hooks() {
+	# shellcheck disable=SC2016 # the hook runner expands $CLAUDE_PROJECT_DIR, not this script
+	claude_entry='{"matcher": "%s", "hooks": [{"type": "command", "command": "\\"$CLAUDE_PROJECT_DIR/.claude/hooks/%s\\""}]}'
+	for hook in 'llm-instruction-rules.sh Write|Edit' 'run-skill-scripts.sh Read|Bash'; do
+		script=${hook%% *}
+		[ -e ".claude/hooks/$script" ] || continue
+		# shellcheck disable=SC2059 # the format is the constant above
+		register_hook .claude/settings.json "$script" "$(printf "$claude_entry" "${hook#* }" "$script")"
+	done
+	# Codex gives no project-dir variable and names its shell tool its own way, so the entry
+	# has no matcher and finds the repo through git.
+	if [ -e .agents/hooks/run-skill-scripts.sh ]; then
+		# shellcheck disable=SC2016 # expanded when the hook runs
+		register_hook .codex/hooks.json run-skill-scripts.sh '{"hooks": [{"type": "command", "command": "sh -c '\''exec \"$(git rev-parse --show-toplevel)/.agents/hooks/run-skill-scripts.sh\"'\''"}]}'
+	fi
+}
+
 require_domain() {
 	case ${1:-} in
 	game | story | code | music | 3d) ;;
@@ -112,6 +151,9 @@ cmd_sync() {
 	link_srcs ".agents/hooks" "$shd/hooks" "$dom/hooks"
 	link_srcs ".claude/hooks" "$shd/hooks" "$dom/hooks"
 	link_srcs ".agents/refs" "$shd/refs" "$dom/refs"
+	# Only on the repo's first sync, which the domain marker tells: from then on the hook
+	# settings are the repo's, and a hook it unregistered must not come back.
+	[ -e .agents/refs/domain ] || register_hooks
 	# Persist the chosen domain so `update` knows which domain this repo runs,
 	# without re-passing it. A real, tracked file:
 	# link_srcs only touches symlinks, so this survives every re-sync.
@@ -153,7 +195,8 @@ usage() {
 usage: skill-kit <domain> {sync|update}   (domain: game | story | code | music | 3d)
        skill-kit {sync|update}            (reuse the domain recorded at last sync)
 
-  <domain> sync     symlink shared + <domain> skills/hooks/refs into ./.claude and ./.agents
+  <domain> sync     symlink shared + <domain> skills/hooks/refs into ./.claude and ./.agents;
+                    the first sync also registers the hooks in the settings files
   <domain> update   git pull the kit, then re-sync this repo for <domain>
   sync              re-sync using the domain recorded here at last sync
   update            git pull, then re-sync using the domain recorded here at last sync

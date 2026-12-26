@@ -37,6 +37,11 @@ Anyone who clones the repo runs `make setup`, and `make update` for the latest k
 Put a real file of the same name where the kit's link is
 (e.g. `.claude/skills/<name>/`). Sync leaves it alone.
 
+## Changing the hooks for one repo only
+
+The first sync registers the kit's hooks in `.claude/settings.json` and
+`.codex/hooks.json`. Edit or remove them there: later syncs and updates leave both files alone.
+
 ## Experimental skills
 
 A skill on trial goes in `domains/<domain>/experimental/skills/<name>/`.

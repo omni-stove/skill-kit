@@ -177,6 +177,67 @@ make_git_kit() {
   [ -L .agents/skills/gfoo ]
 }
 
+add_real_hooks() {
+  cp "$REPO_ROOT"/shared/hooks/llm-instruction-rules.sh "$REPO_ROOT"/shared/hooks/run-skill-scripts.sh "$kit/shared/hooks/"
+}
+
+@test "the first sync registers the hooks for Claude Code and Codex" {
+  add_real_hooks
+  SKILL_KIT_HOME="$kit" run "$CLI" game sync
+  [ "$status" -eq 0 ]
+  [ "$(jq -r '.hooks.PreToolUse | map(.matcher) | join(" ")' .claude/settings.json)" = "Write|Edit Read|Bash" ]
+  [ "$(jq -r '.hooks.PreToolUse[0].hooks[0].command' .claude/settings.json)" = '"$CLAUDE_PROJECT_DIR/.claude/hooks/llm-instruction-rules.sh"' ]
+  [ "$(jq -r '.hooks.PreToolUse[1].hooks[0].command' .claude/settings.json)" = '"$CLAUDE_PROJECT_DIR/.claude/hooks/run-skill-scripts.sh"' ]
+  [ "$(jq -r '.hooks.PreToolUse[0].matcher' .codex/hooks.json)" = "null" ]
+  [ "$(jq -r '.hooks.PreToolUse[0].hooks[0].command' .codex/hooks.json)" = "sh -c 'exec \"\$(git rev-parse --show-toplevel)/.agents/hooks/run-skill-scripts.sh\"'" ]
+}
+
+@test "later syncs and updates leave the hook settings alone, edited or deleted" {
+  add_real_hooks
+  make_git_kit
+  SKILL_KIT_HOME="$kit" "$CLI" game sync
+  echo '{"hooks":{}}' > .claude/settings.json
+  rm .codex/hooks.json
+  SKILL_KIT_HOME="$kit" "$CLI" sync
+  SKILL_KIT_HOME="$kit" "$CLI" update
+  [ "$(cat .claude/settings.json)" = '{"hooks":{}}' ]
+  [ ! -e .codex/hooks.json ]
+}
+
+@test "the first sync adds the hooks to existing settings without touching the rest" {
+  add_real_hooks
+  mkdir -p .claude .codex
+  echo '{"permissions":{"allow":["Bash(ls)"]},"hooks":{"PreToolUse":[{"matcher":"Read","hooks":[]}]}}' > .claude/settings.json
+  echo '{"hooks":{"Stop":[{"hooks":[]}]}}' > .codex/hooks.json
+  SKILL_KIT_HOME="$kit" "$CLI" game sync
+  [ "$(jq -r '.permissions.allow[0]' .claude/settings.json)" = "Bash(ls)" ]
+  [ "$(jq -r '.hooks.PreToolUse | map(.matcher) | join(" ")' .claude/settings.json)" = "Read Write|Edit Read|Bash" ]
+  [ "$(jq -r '.hooks.Stop | length' .codex/hooks.json)" -eq 1 ]
+  [ "$(jq -r '.hooks.PreToolUse | length' .codex/hooks.json)" -eq 1 ]
+}
+
+@test "the first sync prints the entry when the settings cannot be edited" {
+  add_real_hooks
+  mkdir -p .claude
+  echo 'not json' > .claude/settings.json
+  SKILL_KIT_HOME="$kit" run "$CLI" game sync
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'"matcher": "Write|Edit"'* ]]
+  [ "$(cat .claude/settings.json)" = "not json" ]
+  [ -e .agents/refs/domain ]
+}
+
+@test "the Codex hook command runs the hook from a subdirectory" {
+  printf '#!/bin/sh\necho ran\n' > "$kit/shared/hooks/run-skill-scripts.sh"
+  chmod +x "$kit/shared/hooks/run-skill-scripts.sh"
+  git init -q
+  SKILL_KIT_HOME="$kit" "$CLI" game sync
+  mkdir sub
+  cmd=$(jq -r '.hooks.PreToolUse[0].hooks[0].command' .codex/hooks.json)
+  run sh -c "cd sub && $cmd"
+  [ "$output" = "ran" ]
+}
+
 @test "update with nothing new upstream says so instead of claiming an update" {
   make_git_kit
   SKILL_KIT_HOME="$kit" run "$CLI" game update

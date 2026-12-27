@@ -3,6 +3,7 @@
 # source.sh — deterministic resolution of the source and its output file, and the writing step; check.sh — the guards, the format fix and the checks before each hand-off.
 
 setup() {
+  unset GEMINI_API_KEY
   SOURCE="$BATS_TEST_DIRNAME/source.sh"
   work="$BATS_TEST_TMPDIR/work"
   mkdir -p "$work/story/plot" "$work/sub/plot"

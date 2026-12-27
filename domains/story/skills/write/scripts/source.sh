@@ -1,7 +1,8 @@
 #!/bin/sh
 # Usage: source.sh <file>   (a plot file, or the story file itself)
-# Prints the output file the source is written to, then the step to write it from the
-# source alone, which leads to check.sh.
+# Prints the output file the source is written to, then has it written from the source
+# alone: with GEMINI_API_KEY set through gemini.sh, run here, or printed as the step after
+# the ask when the output exists; without it by the step printed, which leads to check.sh.
 # Output, from where the source sits: plot/<x>.md -> ../<leading number of x,
 # else x>.txt; plot.md -> index.txt beside it; another .md -> <stem>.txt beside
 # it; a .txt is the output itself and is revised in place, after the scope and a
@@ -33,5 +34,12 @@ case $(basename -- "$dir") in
 esac
 out=${out#./}
 echo "Output: $out"
+here=$(dirname -- "$0")
+if [ -n "${GEMINI_API_KEY:-}" ]; then
+  [ -f "$out" ] || exec sh "$here/gemini.sh" "$f" "$out"
+  prompt exists
+  prompt gemini gemini="$here/gemini.sh" file="$f" out="$out"
+  exit 0
+fi
 [ ! -f "$out" ] || prompt exists
-prompt write check="$(dirname -- "$0")/check.sh" file="$f" out="$out"
+prompt write check="$here/check.sh" file="$f" out="$out"

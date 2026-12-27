@@ -78,9 +78,3 @@ flowchart TD
 - [translate](skills/translate/README.ja.md)
 - [translate-check](skills/translate-check/README.ja.md)
 - [bgm](../../shared/skills/bgm/README.ja.md)
-
-## 8. 実験中
-
-試している途中のスキル。`experimental/skills/` にある。
-
-- [write-gemini](experimental/skills/write-gemini/README.ja.md)

@@ -6,12 +6,13 @@ Hold only what the LLM must judge.
 - Write the action to take, not the reason, the example, or what kind of step it is.
 - Say what the input is, where it came from or where the output goes only where that changes what the LLM does.
 - Describe forces rather than binding judgment to a fixed label.
-- Write in the positive. Add a prohibition only when the wrong path is tempting and non-obvious.
+- Cut each statement of what is not done: whatever is unwritten is not done. Keep a prohibition only where the wrong path is tempting and non-obvious.
 - Grant judgment explicitly.
 - Check the real files and configs; write the actual case.
 
 - Order the body by the reader's workflow; order carries sequence. Add a heading or step number only where it scopes a rule set or is referenced by name elsewhere; otherwise a plain lead-in line is enough.
-- Define each thing once. State what it does in one place; let the steps carry the rest.
+- Cut each sentence that puts another in different words. State what a thing does in one place; let the steps carry the rest.
+- Merge lines that share a condition, an object, or an action into one.
 - Lead each step with the command; only its arguments are left to decide.
 - Write the frontmatter `description` as one sentence on what the skill does. Add a `Use when` sentence only for a situation that sentence does not already convey. Leave out example phrases, arguments, and how the skill works.
 

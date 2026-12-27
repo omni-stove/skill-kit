@@ -41,6 +41,9 @@
 最初のsyncが、キットのhookを `.claude/settings.json` と `.codex/hooks.json` に登録する。
 変更や削除はそこで行う。以後のsyncとupdateはどちらのファイルにも触れない。
 
+`llm-instruction-rules.sh`（指示ファイルの編集時に記述ルールをエージェントに見せるhook）は、最初のsyncが `.claude/hooks/` にコピーする。
+コピーはリポジトリ自身のファイルなので、コミットし、対象にするファイルなどを直接編集する。以後のsyncとupdateは上書きしない。
+
 ## 実験中のスキル
 
 試している途中のスキルは `domains/<domain>/experimental/skills/<name>/` に置く。

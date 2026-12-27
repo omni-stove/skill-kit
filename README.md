@@ -42,6 +42,10 @@ Put a real file of the same name where the kit's link is
 The first sync registers the kit's hooks in `.claude/settings.json` and
 `.codex/hooks.json`. Edit or remove them there: later syncs and updates leave both files alone.
 
+It also copies `llm-instruction-rules.sh`, which shows the agent the writing rules when it edits
+an instruction file, into `.claude/hooks/`. The copy is the repo's own: commit it, and edit it to
+choose which files it covers. Later syncs and updates do not overwrite it.
+
 ## Experimental skills
 
 A skill on trial goes in `domains/<domain>/experimental/skills/<name>/`.

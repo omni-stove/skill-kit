@@ -4,12 +4,12 @@
 
 setup() {
   # The hook resolves the rules file relative to its deployed location
-  # (<repo>/.agents/hooks/ -> <repo>/.agents/refs/), so reproduce that layout.
+  # (<repo>/.claude/hooks/ -> <repo>/.agents/refs/), so reproduce that layout.
   repo="$BATS_TEST_TMPDIR/repo"
-  mkdir -p "$repo/.agents/hooks" "$repo/.agents/refs"
-  cp "$BATS_TEST_DIRNAME/llm-instruction-rules.sh" "$repo/.agents/hooks/"
+  mkdir -p "$repo/.claude/hooks" "$repo/.agents/refs"
+  cp "$BATS_TEST_DIRNAME/llm-instruction-rules.sh" "$repo/.claude/hooks/"
   echo "THE RULES" > "$repo/.agents/refs/llm-instruction-rules.md"
-  HOOK="$repo/.agents/hooks/llm-instruction-rules.sh"
+  HOOK="$repo/.claude/hooks/llm-instruction-rules.sh"
 }
 
 hook_with_path() {

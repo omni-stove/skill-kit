@@ -56,6 +56,8 @@ link_srcs() {
 		for entry in "$src"/*; do
 			[ -e "$entry" ] || continue
 			name=$(basename "$entry")
+			# Each repo changes its own copy, which copy_rules_hook places.
+			case $name in llm-instruction-rules.sh | llm-instruction-rules.bats) continue ;; esac
 			dst="$dst_root/$name"
 			if [ -e "$dst" ] && [ ! -L "$dst" ]; then
 				continue # real local file = override -> leave it, track it
@@ -88,6 +90,19 @@ $name
 "*) rm "$link" ;; esac
 	done
 	printf '%s\n' "$ignored" >"$dst_root/.gitignore"
+}
+
+# Copy llm-instruction-rules.sh into .claude/hooks as the repo's own tracked file, on the
+# repo's first sync or when the settings name it and it is missing.
+copy_rules_hook() {
+	src="$KIT_HOME/shared/hooks/llm-instruction-rules.sh"
+	dst=.claude/hooks/llm-instruction-rules.sh
+	[ -f "$src" ] && [ ! -e "$dst" ] || return 0
+	# A repo synced while this was a link loses the link to the prune and still has it registered;
+	# one that unregistered it must not get it back.
+	[ ! -e .agents/refs/domain ] || grep -qF "$dst" .claude/settings.json 2>/dev/null || return 0
+	cp "$src" "$dst"
+	echo "skill-kit: copied $dst — this repo's own file from now on, commit it"
 }
 
 # register_hook <file> <script name> <entry>
@@ -151,6 +166,7 @@ cmd_sync() {
 	link_srcs ".agents/hooks" "$shd/hooks" "$dom/hooks"
 	link_srcs ".claude/hooks" "$shd/hooks" "$dom/hooks"
 	link_srcs ".agents/refs" "$shd/refs" "$dom/refs"
+	copy_rules_hook
 	# Only on the repo's first sync, which the domain marker tells: from then on the hook
 	# settings are the repo's, and a hook it unregistered must not come back.
 	[ -e .agents/refs/domain ] || register_hooks
@@ -196,7 +212,8 @@ usage: skill-kit <domain> {sync|update}   (domain: game | story | code | music |
        skill-kit {sync|update}            (reuse the domain recorded at last sync)
 
   <domain> sync     symlink shared + <domain> skills/hooks/refs into ./.claude and ./.agents;
-                    the first sync also registers the hooks in the settings files
+                    the first sync also registers the hooks in the settings files and
+                    copies llm-instruction-rules.sh into ./.claude/hooks as the repo's own
   <domain> update   git pull the kit, then re-sync this repo for <domain>
   sync              re-sync using the domain recorded here at last sync
   update            git pull, then re-sync using the domain recorded here at last sync

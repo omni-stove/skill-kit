@@ -192,6 +192,47 @@ add_real_hooks() {
   [ "$(jq -r '.hooks.PreToolUse[0].hooks[0].command' .codex/hooks.json)" = "sh -c 'exec \"\$(git rev-parse --show-toplevel)/.agents/hooks/run-skill-scripts.sh\"'" ]
 }
 
+@test "the first sync copies llm-instruction-rules.sh as a tracked file, linking it nowhere" {
+  add_real_hooks
+  SKILL_KIT_HOME="$kit" "$CLI" game sync
+  hook=.claude/hooks/llm-instruction-rules.sh
+  [ -f "$hook" ] && [ ! -L "$hook" ] && [ -x "$hook" ]
+  cmp "$hook" "$kit/shared/hooks/llm-instruction-rules.sh"
+  ! grep -qF llm-instruction-rules .claude/hooks/.gitignore || false
+  [ ! -L .agents/hooks/llm-instruction-rules.sh ]
+  [ -L .claude/hooks/run-skill-scripts.sh ]
+}
+
+@test "later syncs leave the copied hook as the repo edited it" {
+  add_real_hooks
+  SKILL_KIT_HOME="$kit" "$CLI" game sync
+  echo mine > .claude/hooks/llm-instruction-rules.sh
+  SKILL_KIT_HOME="$kit" "$CLI" sync
+  [ "$(cat .claude/hooks/llm-instruction-rules.sh)" = mine ]
+}
+
+@test "later syncs do not bring back a copied hook the repo unregistered and deleted" {
+  add_real_hooks
+  SKILL_KIT_HOME="$kit" "$CLI" game sync
+  echo '{"hooks":{}}' > .claude/settings.json
+  rm .claude/hooks/llm-instruction-rules.sh
+  SKILL_KIT_HOME="$kit" "$CLI" sync
+  [ ! -e .claude/hooks/llm-instruction-rules.sh ]
+}
+
+@test "a repo synced while the hook was a link gets the copy in its place" {
+  add_real_hooks
+  SKILL_KIT_HOME="$kit" "$CLI" game sync
+  for dir in .claude .agents; do
+    ln -sfn "$kit/shared/hooks/llm-instruction-rules.sh" "$dir/hooks/llm-instruction-rules.sh"
+    echo llm-instruction-rules.sh >> "$dir/hooks/.gitignore"
+  done
+  SKILL_KIT_HOME="$kit" "$CLI" sync
+  [ -f .claude/hooks/llm-instruction-rules.sh ] && [ ! -L .claude/hooks/llm-instruction-rules.sh ]
+  [ ! -L .agents/hooks/llm-instruction-rules.sh ]
+  ! grep -qF llm-instruction-rules .claude/hooks/.gitignore || false
+}
+
 @test "later syncs and updates leave the hook settings alone, edited or deleted" {
   add_real_hooks
   make_git_kit

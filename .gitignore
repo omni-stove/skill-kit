@@ -6,4 +6,5 @@
 !.claude/hooks/
 .claude/hooks/*
 !.claude/hooks/check-before-push.sh
+!.claude/hooks/llm-instruction-rules.sh
 .agents/

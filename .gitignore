@@ -7,5 +7,6 @@
 .claude/hooks/*
 !.claude/hooks/check-before-push.sh
 !.claude/hooks/llm-instruction-rules.sh
+!.claude/hooks/prefer-edit.sh
 !.claude/hooks/skill-rules.sh
 .agents/
